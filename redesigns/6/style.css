@@ -1,0 +1,575 @@
+/* ==========================================================================
+   Salmelan Rustholli – redesign 6
+   Design language: Oura ("warm journal" — cream paper world, near-black ink
+   bands with floating cream clippings, light editorial serif headlines,
+   single action-blue CTA, earth tones as accents only)
+   Fonts: Caslon Display (stands in for Editorial New) + Albert Sans (Akkurat)
+   ========================================================================== */
+
+@font-face {
+  font-family: "Caslon Display";
+  src: url("../../fonts/caslon-display.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caslon Text";
+  src: url("../../fonts/caslon-text.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caslon Text";
+  src: url("../../fonts/caslon-text-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caslon Text";
+  src: url("../../fonts/caslon-text-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Albert Sans";
+  src: url("../../fonts/albert-sans.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --canvas: #f7f2ea;        /* cream world — home base */
+  --canvas-soft: #f1e9dd;
+  --ink: #231c17;           /* warm near-black */
+  --ink-band: #2a211b;      /* dark stage for footers/feature bands */
+  --ink-band-soft: #39221e; /* espresso band */
+  --text: #39221e;          /* espresso body text */
+  --text-soft: #5c4a41;
+  --clay: #6b443d;
+  --gold: #c9a24b;
+  --ochre: #b97e3e;
+  --sage: #8a8b6f;
+  --stone: #4a4741;
+  --cream-card: #f7f2ea;    /* clippings floating on ink */
+  --action: #2a72de;        /* the one decisive blue */
+  --line: rgba(57, 34, 30, 0.18);
+  --line-invert: rgba(247, 242, 234, 0.25);
+  --serif: "Caslon Display", "Didot", serif;
+  --body-serif: "Caslon Text", Georgia, serif;
+  --sans: "Albert Sans", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--body-serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.caps { font-variant: small-caps; letter-spacing: 0.02em; }
+.nowrap { white-space: nowrap; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem; top: -4rem;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--canvas);
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 1rem; }
+
+a { color: inherit; }
+
+/* --------------------------------------------------------------------------
+   Hero — cream world, quiet editorial opening
+   -------------------------------------------------------------------------- */
+
+.hero {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 5.5rem 1.5rem 3rem;
+  text-align: center;
+}
+
+.hero-kicker {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin: 0 0 1.5rem;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6.5vw, 4.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0 auto;
+  max-width: 20ch;
+  color: var(--ink);
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: var(--clay);
+}
+
+.hero-lead {
+  max-width: 44ch;
+  margin: 1.75rem auto 0;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.hero-visit {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  font-family: var(--sans);
+}
+
+.pill {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--stone);
+  background: var(--canvas-soft);
+}
+
+.hero-dates {
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  color: var(--ink);
+}
+.hero-dates .dot { color: var(--ochre); margin: 0 0.5rem; }
+
+.hero-actions {
+  margin-top: 1.75rem;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* The single action-blue button — the decisive conversion moment */
+.btn {
+  display: inline-block;
+  background: var(--action);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+.btn:hover { background: #1f5cbd; }
+
+.btn-quiet {
+  display: inline-block;
+  border: 1px solid var(--stone);
+  color: var(--stone);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-quiet:hover { background: var(--stone); color: var(--canvas); }
+
+.hero-photo {
+  max-width: 88rem;
+  margin: 1rem auto 0;
+  padding: 0 1.5rem;
+}
+.hero-photo img {
+  width: 100%;
+  border-radius: 1.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   Shared editorial pieces
+   -------------------------------------------------------------------------- */
+
+.kicker {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ochre);
+  margin: 0 0 1rem;
+}
+
+main section { padding: 5.5rem 0; }
+
+main h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  line-height: 1.12;
+  margin: 0 0 1.5rem;
+  color: var(--ink);
+}
+
+.lede {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Ink bands — near-black stages with cream clippings
+   -------------------------------------------------------------------------- */
+
+.band-ink {
+  background: var(--ink-band);
+  color: var(--cream-card);
+}
+.band-ink .kicker { color: var(--gold); }
+.band-ink h2, .ink-title { color: var(--cream-card); }
+
+.clippings {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.25rem;
+}
+
+.clipping {
+  background: var(--cream-card);
+  color: var(--text);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  margin: 0;
+}
+
+.clipping-year {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  color: var(--clay);
+  margin: 0 0 0.5rem;
+}
+
+.clipping p:not(.clipping-year) { margin: 0; font-size: 0.9375rem; }
+
+/* --------------------------------------------------------------------------
+   Editorial grids — alternating photo/text spreads
+   -------------------------------------------------------------------------- */
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.editorial-flip .editorial-grid > figure { order: 2; }
+.editorial-flip .editorial-grid > div { order: 1; }
+
+.editorial-photo img {
+  width: 100%;
+  border-radius: 1rem;
+}
+
+.editorial-photo-small {
+  margin: 1.5rem 0 0;
+  max-width: 22rem;
+}
+.editorial-photo-small img { border-radius: 0.75rem; }
+
+.editorial-text p { max-width: 56ch; }
+
+.editorial-text a {
+  color: var(--clay);
+  text-decoration-color: var(--ochre);
+  text-underline-offset: 0.15em;
+}
+
+/* --------------------------------------------------------------------------
+   Story band (founding) — ink-soft with clippings
+   -------------------------------------------------------------------------- */
+
+.band-soft { background: var(--ink-band-soft); }
+
+.story {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3rem;
+  margin-top: 2rem;
+}
+
+.story-text p {
+  color: rgba(247, 242, 234, 0.85);
+  font-size: 1.0625rem;
+}
+
+.portraits {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.portraits .clipping {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.portraits .clipping img { border-radius: 0.5rem; }
+
+.portraits figcaption { font-size: 0.875rem; }
+.portraits figcaption p { margin: 0 0 0.4rem; }
+
+/* --------------------------------------------------------------------------
+   Virtual tour
+   -------------------------------------------------------------------------- */
+
+.tour { text-align: center; }
+.tour .kicker { color: var(--sage); }
+
+.tour-wide {
+  max-width: 80rem;
+  margin: 2.5rem auto 0;
+  padding: 0 1.5rem;
+}
+
+.tour-frame {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(42, 33, 27, 0.25);
+}
+
+.tour-frame iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.tour-start {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.tour-start img { width: 100%; }
+
+.tour-button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to top, rgba(42, 33, 27, 0.55), rgba(42, 33, 27, 0.1));
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  letter-spacing: 0.03em;
+  transition: background 0.25s;
+}
+
+.tour-start:hover .tour-button {
+  background: linear-gradient(to top, rgba(42, 33, 27, 0.7), rgba(42, 33, 27, 0.2));
+}
+
+.tour-alt {
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  margin-top: 1.25rem;
+}
+.tour-alt a { color: var(--action); text-underline-offset: 0.2em; }
+
+/* --------------------------------------------------------------------------
+   Visit
+   -------------------------------------------------------------------------- */
+
+.visit {
+  background: var(--canvas-soft);
+  text-align: center;
+}
+
+.visit-grid {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+  text-align: left;
+}
+
+.visit-card {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.75rem;
+}
+
+.visit-card h3 {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin: 0 0 0.9rem;
+}
+
+.visit-card p { margin: 0 0 0.5rem; }
+
+.visit-card a { color: var(--action); text-underline-offset: 0.2em; }
+
+.date-line {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Board
+   -------------------------------------------------------------------------- */
+
+.board-section { text-align: center; }
+
+.board {
+  list-style: none;
+  padding: 0;
+  margin: 2rem auto 1.5rem;
+  max-width: 40rem;
+  display: grid;
+  gap: 0.6rem;
+  font-family: var(--sans);
+}
+
+.board li {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9375rem;
+}
+
+.board-section > .wrap > p {
+  font-size: 0.9375rem;
+  color: var(--text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Footer — ink world
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  background: var(--ink-band);
+  color: rgba(247, 242, 234, 0.8);
+  padding: 3.5rem 0;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+}
+
+.footer-grid {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.site-footer img { filter: invert(1); opacity: 0.9; }
+.site-footer p { margin: 0; line-height: 1.7; }
+
+/* --------------------------------------------------------------------------
+   Lightbox
+   -------------------------------------------------------------------------- */
+
+.lightbox {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: 100vw;
+  max-height: 100vh;
+}
+
+.lightbox::backdrop { background: rgba(35, 28, 23, 0.88); }
+
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  border-radius: 0.75rem;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 1rem; right: 1rem;
+  z-index: 10;
+  background: var(--cream-card);
+  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.5rem 1.2rem;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 60rem) {
+  .editorial-grid,
+  .story {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .editorial-flip .editorial-grid > figure { order: 0; }
+  .editorial-flip .editorial-grid > div { order: 1; }
+  .portraits .clipping { grid-template-columns: 7.5rem 1fr; }
+}
+
+@media (max-width: 40rem) {
+  main section { padding: 3.5rem 0; }
+  .hero { padding-top: 3.5rem; }
+  .footer-grid { flex-direction: column; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skip-link, .btn, .btn-quiet, .tour-button { transition: none; }
+}

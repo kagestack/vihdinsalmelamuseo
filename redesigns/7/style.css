@@ -1,0 +1,461 @@
+/* ==========================================================================
+   Salmelan Rustholli – redesign 7
+   Design language: Svelte ("printed manual" — near-white paper canvas,
+   DM Serif Display headlines (Caslon Display stands in), Georgia prose,
+   Fira Sans-style UI (Albert Sans stands in), one burnt-orange accent for
+   links/underlines only, flat chip controls with thicker bottom-right edge,
+   hero mist gradient, 100px section rhythm, numbered manual sections)
+   ========================================================================== */
+
+@font-face {
+  font-family: "Caslon Display";
+  src: url("../../fonts/caslon-display.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caslon Text";
+  src: url("../../fonts/caslon-text.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Albert Sans";
+  src: url("../../fonts/albert-sans.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --canvas: #ffffff;
+  --surface-raised: #fdfdfd;
+  --surface-bar: #fafafa;
+  --fill-sunken: #f2f2f2;
+  --hairline: #ebebeb;
+  --mist-light: #ebf3f9;
+  --mist-deep: #d6dee4;
+  --ink: #262626;
+  --ink-display: #141414;
+  --ink-muted: #666666;
+  --ink-subtle: #808080;
+  --accent: #d43008;         /* the one burnt orange */
+  --accent-bright: #ff3e00;
+  --serif: "Caslon Display", "DM Serif Display", Georgia, serif;
+  --body: Georgia, "Caslon Text", serif;
+  --ui: "Albert Sans", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+.caps { font-variant: small-caps; }
+.nowrap { white-space: nowrap; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem; top: -4rem;
+  z-index: 100;
+  background: var(--ink-display);
+  color: #fff;
+  font-family: var(--ui);
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  border-radius: 2px;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 1rem; }
+
+a { color: var(--accent); text-underline-offset: 0.18em; }
+
+/* --------------------------------------------------------------------------
+   Top nav — 60px bar, white, flat
+   -------------------------------------------------------------------------- */
+
+.top-nav {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--hairline);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.nav-brand { display: flex; align-items: center; }
+
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  font-family: var(--ui);
+  font-size: 0.9375rem;
+}
+
+.nav-links a { color: var(--ink); text-decoration: none; }
+.nav-links a:hover { color: var(--accent); }
+
+/* --------------------------------------------------------------------------
+   Hero — mist gradient stage, printed-manual headline
+   -------------------------------------------------------------------------- */
+
+.hero-mist {
+  background: linear-gradient(180deg, var(--mist-light) 0%, var(--canvas) 100%);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hero-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 96px 48px 80px;
+}
+
+.hero-kicker {
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 20px;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5vw, 3.375rem);
+  line-height: 1.2;
+  color: var(--ink-display);
+  margin: 0;
+  max-width: 18ch;
+}
+
+.hero-sub {
+  max-width: 52ch;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  margin: 24px 0 0;
+}
+
+.hero-visit {
+  margin-top: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Flat chip: 1px border, thicker bottom-right edge — the Svelte control */
+.chip {
+  display: inline-block;
+  font-family: var(--ui);
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--ink);
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-radius: 56px;
+  padding: 0.4rem 1rem;
+}
+
+.hero-dates {
+  font-family: var(--ui);
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Bands — 100px section rhythm, numbered manual sections
+   -------------------------------------------------------------------------- */
+
+.band {
+  padding: 100px 0;
+  background: var(--canvas);
+}
+
+.band-raised {
+  background: var(--surface-bar);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.band-inner {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section-no {
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  color: var(--ink-subtle);
+  border-top: 2px solid var(--ink-display);
+  display: inline-block;
+  padding-top: 6px;
+  margin: 0 0 20px;
+}
+
+.band h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  line-height: 1.2;
+  color: var(--ink-display);
+  margin: 0 0 24px;
+}
+
+.band p { margin: 0 0 16px; }
+
+/* The manual definition list — like a printed spec sheet */
+.manual {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.manual dt,
+.manual dd {
+  margin: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.manual dt {
+  font-family: var(--ui);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-right: 24px;
+}
+
+.manual dd { color: var(--ink); }
+.manual dd p { margin: 0 0 12px; }
+.manual dd p:last-child { margin-bottom: 0; }
+
+.band-photo {
+  margin: 32px 0 0;
+}
+.band-photo img { border-radius: 2px; }
+
+/* --------------------------------------------------------------------------
+   Full-bleed figures
+   -------------------------------------------------------------------------- */
+
+.full-bleed {
+  margin: 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.full-bleed img { width: 100%; }
+
+/* --------------------------------------------------------------------------
+   Portraits
+   -------------------------------------------------------------------------- */
+
+.portraits {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.portraits figure {
+  margin: 0;
+  border: 1px solid var(--ink);
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 16px;
+  background: var(--surface-raised);
+}
+
+.portraits img { border-radius: 2px; }
+
+.portraits figcaption {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-top: 12px;
+}
+.portraits figcaption p { margin: 0 0 6px; }
+.portraits figcaption strong { color: var(--ink); }
+
+/* --------------------------------------------------------------------------
+   Tour
+   -------------------------------------------------------------------------- */
+
+.tour-frame {
+  margin-top: 32px;
+  border: 1px solid var(--ink);
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tour-frame iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.tour-start {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.tour-start img { width: 100%; }
+
+.tour-button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 20, 20, 0.35);
+  color: #fff;
+  font-family: var(--ui);
+  font-size: 1.0625rem;
+  transition: background 0.2s;
+}
+.tour-start:hover .tour-button { background: rgba(20, 20, 20, 0.55); }
+
+.tour-alt {
+  font-family: var(--ui);
+  font-size: 0.9375rem;
+  margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Visit + board
+   -------------------------------------------------------------------------- */
+
+.band-visit { background: var(--fill-sunken); }
+
+.date-line {
+  font-size: 1.125rem;
+  color: var(--ink-display);
+}
+
+.board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.board li {
+  font-family: var(--ui);
+  font-size: 0.9375rem;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  background: var(--surface-bar);
+  border-top: 1px solid var(--hairline);
+  padding: 48px 0;
+}
+
+.footer-inner {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.site-footer p {
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  line-height: 1.7;
+}
+
+/* --------------------------------------------------------------------------
+   Lightbox
+   -------------------------------------------------------------------------- */
+
+.lightbox {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: 100vw;
+  max-height: 100vh;
+}
+
+.lightbox::backdrop { background: rgba(20, 20, 20, 0.9); }
+
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  border-radius: 2px;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 1rem; right: 1rem;
+  z-index: 10;
+  font-family: var(--ui);
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--ink);
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-radius: 56px;
+  padding: 0.4rem 1.1rem;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 60rem) {
+  .top-nav { padding: 0 24px; }
+  .hero-inner { padding: 64px 24px 56px; }
+  .band { padding: 64px 0; }
+  .manual { grid-template-columns: 1fr; }
+  .manual dt { padding-bottom: 0; border-bottom: 0; }
+  .manual dd { padding-top: 4px; }
+  .portraits { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skip-link, .tour-button { transition: none; }
+}

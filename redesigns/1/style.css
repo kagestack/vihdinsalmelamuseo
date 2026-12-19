@@ -1,0 +1,128 @@
+/* Redesign 1 — "Museovirasto archive": cream dossier paper, red tape labels,
+   monospace stamps, typed info cards. Restrained and bureaucratic. */
+
+@font-face { font-family: "Bodoni Moda"; src: url(../../fonts/bodoni-moda-italic.woff2) format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Caslon Display"; src: url(../../fonts/caslon-display.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Caslon Text"; src: url(../../fonts/caslon-text.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Caslon Text"; src: url(../../fonts/caslon-text-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Caslon Text"; src: url(../../fonts/caslon-text-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Albert Sans"; src: url(../../fonts/albert-sans.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+
+:root {
+  --paperi: #f5f1e6;
+  --paperi-2: #ece7d8;
+  --seina: #33301f;
+  --teksti: #2b2820;
+  --himmea: #5a5546;
+  --punainen: #a5342a;
+  --viiva: #b9b19a;
+  --display: "Caslon Display", Georgia, serif;
+  --serif: "Caslon Text", Georgia, serif;
+  --sans: "Albert Sans", system-ui, sans-serif;
+  --mono: "Courier New", ui-monospace, monospace;
+  --pad: clamp(1.25rem, 5vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body { margin: 0; font: 1.0625rem/1.7 var(--serif); color: var(--teksti); background: var(--paperi);
+  background-image: repeating-linear-gradient(0deg, transparent 0 2.3rem, rgb(0 0 0 / 0.025) 2.3rem calc(2.3rem + 1px)); }
+img { max-width: 100%; height: auto; display: block; }
+p { margin: 0 0 1rem; }
+h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
+a { color: var(--punainen); text-underline-offset: 0.2em; }
+a:hover { color: var(--teksti); }
+:focus-visible { outline: 2px solid var(--teksti); outline-offset: 3px; }
+.nowrap { white-space: nowrap; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.caps { font-size: 0.9em; letter-spacing: 0.06em; }
+
+.skip-link { font-family: var(--sans); position: absolute; left: 1rem; top: -5rem; z-index: 1; padding: 0.75rem 1rem; background: var(--seina); color: var(--paperi); }
+.skip-link:focus { top: 1rem; }
+
+/* Masthead: registry header with red tape */
+.masthead { border-bottom: 3px double var(--seina); background: var(--paperi-2); }
+.masthead-inner { max-width: 64rem; margin-inline: auto; padding: 1rem var(--pad); display: flex; align-items: center; gap: 1.25rem; }
+.masthead img { width: 4rem; }
+.masthead-text { flex: 1; }
+.office { margin: 0; font: 700 1rem var(--sans); }
+.doctype { margin: 0; font: 0.75rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--himmea); }
+.file-no { margin: 0; font: 0.75rem/1.5 var(--mono); color: var(--himmea); text-align: right; border: 1px solid var(--viiva); padding: 0.4rem 0.6rem; }
+
+/* Hero: photo filed as evidence, typed card */
+.hero { max-width: 64rem; margin-inline: auto; padding: clamp(2rem, 5vw, 4rem) var(--pad); display: grid; gap: clamp(1.5rem, 4vw, 3rem); }
+@media (min-width: 60rem) { .hero { grid-template-columns: 1fr 1fr; align-items: start; } }
+.hero-photo { border: 1px solid var(--seina); padding: 0.5rem; background: var(--paperi-2); transform: rotate(-0.4deg); }
+.hero-photo img { filter: sepia(0.25) saturate(0.85); }
+.kicker { display: inline-block; margin: 0 0 0.75rem; padding: 0.25rem 0.6rem; background: var(--punainen); color: var(--paperi); font: 600 0.75rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.hero h1 { margin: 0 0 0.5rem; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.02; }
+.lede { font-size: 1.125rem; color: var(--himmea); }
+.info-card { margin: 1.5rem 0 0; border: 2px solid var(--seina); background: #fffdf6; padding: 1.25rem 1.5rem; box-shadow: 4px 4px 0 rgb(51 48 31 / 0.25); }
+.info-card dt { margin-top: 0.9rem; font: 600 0.72rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--punainen); }
+.info-card dt:first-child { margin-top: 0; }
+.info-card dd { margin: 0.15rem 0 0; font: 1rem/1.5 var(--sans); }
+
+/* Documents */
+section { border-top: 1px solid var(--viiva); }
+section:nth-of-type(even) .doc { background: var(--paperi-2); }
+.doc { max-width: 64rem; margin-inline: auto; padding: clamp(3rem, 7vw, 6rem) var(--pad); }
+.doc h2 { margin: 0 0 clamp(1.5rem, 3vw, 2.5rem); font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.06; }
+.marks { margin: 0; }
+.marks dt { font: 400 1.5rem/1.15 var(--display); color: var(--punainen); }
+.marks dd { margin: 0.25rem 0 2rem; }
+.marks dd:last-child, .marks dd > :last-child { margin-bottom: 0; }
+
+/* Filed photographs with tape corners and captions */
+.filed { width: min(100% - 2 * var(--pad), 64rem); margin: 0 auto clamp(3rem, 6vw, 5rem); }
+.filed a.zoom { display: block; position: relative; cursor: zoom-in; border: 1px solid var(--seina); padding: 0.5rem; background: var(--paperi-2); }
+.filed a.zoom::before, .filed a.zoom::after { content: ""; position: absolute; width: 5rem; height: 1.4rem; background: rgb(210 190 150 / 0.75); border-left: 1px dashed rgb(0 0 0 / 0.15); border-right: 1px dashed rgb(0 0 0 / 0.15); }
+.filed a.zoom::before { top: -0.7rem; left: 8%; rotate: -4deg; }
+.filed a.zoom::after { top: -0.7rem; right: 8%; rotate: 3deg; }
+.filed figcaption { margin-top: 0.6rem; font: 0.8125rem var(--mono); color: var(--himmea); }
+
+/* Tour: classified attachment */
+section.tour .doc { background: var(--seina); color: var(--paperi); max-width: none; }
+section.tour .doc > * { max-width: 64rem; margin-inline: auto; }
+.tour .kicker { background: var(--paperi); color: var(--seina); }
+.tour-frame { position: relative; aspect-ratio: 4 / 3; border: 1px solid var(--paperi); }
+.tour-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tour-start { display: block; cursor: pointer; }
+.tour-start img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.3) brightness(0.8); }
+.tour-start:hover img { filter: sepia(0.3) brightness(0.95); }
+.tour-button { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 0.9rem 1.5rem; background: var(--paperi); color: var(--seina); font: 600 1.0625rem var(--mono); white-space: nowrap; border: 2px solid var(--seina); }
+.tour-button::before { content: "▶" / ""; margin-right: 0.6em; font-size: 0.8em; }
+.tour-alt { margin: 0.75rem auto 0; font: 0.875rem var(--mono); }
+.tour-alt a { color: var(--paperi); }
+.tour a:hover { color: #fff; }
+@media (min-width: 48rem) { .tour-frame { aspect-ratio: 16 / 9; } }
+
+/* Portraits: personnel files */
+.portraits { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2.5rem; }
+.portraits figure { margin: 0; }
+.portraits .zoom { cursor: zoom-in; border: 1px solid var(--seina); padding: 0.4rem; background: var(--paperi-2); width: min(100%, 18rem); margin-bottom: 1rem; }
+.portraits img { filter: grayscale(1) contrast(1.05); }
+.portraits figcaption { font: 0.875rem/1.55 var(--sans); color: var(--himmea); }
+.portraits figcaption p { margin: 0 0 0.4rem; }
+.portraits strong { display: block; margin-bottom: 0.25rem; font: 700 1rem/1.3 var(--serif); color: var(--teksti); }
+
+/* Visit: the stamped form */
+section.visit .doc { border-top: 3px double var(--seina); }
+section.visit h2 { font-size: clamp(2.75rem, 8vw, 6rem); line-height: 0.95; color: var(--punainen); }
+.date-line { font: 400 clamp(1.5rem, 3vw, 2.25rem)/1.25 var(--display); }
+
+.board { list-style: none; margin: 0; padding: 0; }
+.board li { padding: 0.4rem 0; border-bottom: 1px dotted var(--viiva); font-family: var(--sans); }
+
+.site-footer { max-width: 64rem; margin-inline: auto; padding: 2.5rem var(--pad); display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: end; font: 0.875rem/1.6 var(--sans); border-top: 3px double var(--seina); }
+.site-footer p { margin: 0; }
+.stamp { font: 700 0.8125rem var(--mono); letter-spacing: 0.12em; color: var(--punainen); border: 2px solid var(--punainen); padding: 0.5rem 0.8rem; rotate: -2deg; border-radius: 2px; }
+
+/* Lightbox */
+.zoom { display: block; }
+.zoom img { width: 100%; }
+.lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; cursor: zoom-out; }
+.lightbox::backdrop { background: rgb(30 28 20 / 0.92); }
+.lightbox img { position: absolute; inset: 0; margin: auto; max-width: calc(100vw - 2rem); max-height: calc(100dvh - 5rem); width: auto; height: auto; }
+.lightbox-close { position: absolute; top: 1rem; right: 1rem; padding: 0.5rem 1rem; border: 1px solid var(--paperi); background: var(--seina); color: var(--paperi); font: 600 1rem var(--sans); cursor: pointer; }
+.lightbox :focus-visible { outline-color: var(--paperi); }
