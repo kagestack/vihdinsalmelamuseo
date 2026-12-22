@@ -169,8 +169,7 @@ a:hover { text-decoration-thickness: 2px; }
 .history h2 { margin-bottom: 1.25rem; }
 .history .lead { max-width: 34em; }
 .history dl { margin-top: clamp(2.5rem, 6vw, 5rem); display: grid; gap: clamp(2.25rem, 5.5vw, 4.75rem); }
-.history dt { font: clamp(2.5rem, 5.4vw, 5rem)/1 var(--serif); letter-spacing: -0.02em; color: var(--punamulta); margin-bottom: 0.75rem; }
-.history .wordy dt { font-size: clamp(1.75rem, 3.2vw, 3rem); }
+.history dt { font: clamp(1.75rem, 3.2vw, 3rem)/1 var(--serif); letter-spacing: -0.02em; color: #1d4263; margin-bottom: 0.75rem; }
 .history dd { max-width: 36em; text-wrap: pretty; }
 
 /* Virtual tour: behind the blue double doors */
