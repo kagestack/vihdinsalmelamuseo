@@ -190,7 +190,7 @@ a:hover { text-decoration-thickness: 2px; }
 .art-text { padding: clamp(3rem, 6vw, 6rem) var(--pad); align-self: center; }
 .art h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); margin-bottom: 2.25rem; }
 .art h3 { margin-bottom: 0.5rem; font-size: 1.625rem; }
-.artists + h3 { margin-top: 2.5rem; }
+.art p + h3 { margin-top: 2.5rem; }
 .artists { margin-block: 1.25rem; font: clamp(1.6rem, 2.5vw, 2.4rem)/1.35 var(--serif); color: var(--lamppu); }
 @media (min-width: 60rem) { .art { grid-template-columns: 3fr 2fr; } .art-text { padding-left: clamp(2rem, 4vw, 4.5rem); } }
 
