@@ -40,8 +40,13 @@ a:hover { text-decoration-thickness: 2px; }
 .skip-link:focus { top: 1rem; }
 
 /* Links painted like the front door */
-.door-button { display: inline-block; padding: 0.8rem 1.4rem; background: var(--ovi); color: #fff; font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 2px var(--ovi), inset 0 0 0 3px rgb(255 255 255 / 0.45), 0 3px 0 rgb(40 5 5 / 0.45); }
-.door-button:hover { background: #214b6e; }
+/* Small painted boards nailed to the wall */
+.sign { position: relative; display: inline-block; padding: 0.5rem 1.35rem; background: #e4e2dc url(../img/maali.webp) center / cover; color: #5b1a12; font: 400 1.0625rem/1.35 var(--serif); text-decoration: none; text-shadow: none; box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.75), inset -1px -2px 1px rgb(60 50 45 / 0.45), 3px 4px 3px rgb(35 4 6 / 0.45), 1px 2px 9px rgb(35 4 6 / 0.25); }
+.sign::before, .sign::after { content: ""; position: absolute; top: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8d867c, #3b342e 70%); }
+.sign::before { left: 8px; }
+.sign::after { right: 8px; }
+.sign:hover { color: #2a0b07; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.signs { display: flex; flex-wrap: wrap; gap: 0.7rem 0.8rem; }
 
 /* Board-and-batten wall in low sun with a bare spring tree's shadow on it (rendered textures, see README) */
 .boards { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 40%, rgb(40 4 8 / 0.3)), var(--punamulta) image-set(url(../img/seina-1100.webp) 1x, url(../img/seina-2000.webp) 2x) 0 0 / cover; }
@@ -78,7 +83,6 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* White lettering on the battened wall: a slight drop shadow keeps it clear of the dark gaps */
 .welcome h1, .hero-visit, .visit-head, .visit-dates .season, .visit-info { text-shadow: 0 1px 2px rgb(35 4 4 / 0.65), 0 2px 9px rgb(35 4 4 / 0.5); }
-.door-button { text-shadow: none; }
 
 .topbar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding: clamp(1rem, 2.4vw, 2rem) var(--pad); }
 .logo img { width: clamp(5.5rem, 8vw, 7.5rem); }
@@ -90,6 +94,7 @@ a:hover { text-decoration-thickness: 2px; }
 .welcome h1 { font-size: clamp(2rem, min(4.3vw, 7.6svh), 4.6rem); line-height: 1.03; letter-spacing: -0.02em; }
 .hero-visit { margin-block: clamp(1.25rem, 4svh, 2.5rem) clamp(1rem, 3svh, 1.75rem); }
 .hero-visit p { margin: 0; }
+.hero-visit p:last-child { font-weight: 600; }
 .season { font-weight: 700; }
 .hero-visit .hero-dates { margin-block: 0.15rem 0.35rem; font: clamp(1.35rem, 2.1vw, 2rem)/1.25 var(--serif); }
 .hero-dates time { margin-right: 0.55em; white-space: nowrap; }
@@ -234,27 +239,30 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Phones and portrait tablets: the window sits at the bottom, the words are centred between it and the menu */
 @media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
-  .arrival { --cx: 50%; --ww: min(82vw, 37svh); --wt: calc(100% - var(--wh) * 0.97); --zoom: 11; }
+  .arrival { --cx: 50%; --ww: min(76vw, 35svh); --wt: calc(100% - var(--wh) * 0.97); --zoom: 12; }
   .stage { min-height: 38rem; }
   .room { object-position: 45% 70%; transform: translateY(13svh) scale(1.3); }
   .topbar nav { font-size: 1rem; }
   .welcome { inset: 5.75rem var(--pad) calc(var(--wh) * 0.937); width: auto; display: grid; align-content: safe center; justify-items: start; padding-block: 1rem; }
   .welcome h1 { font-size: clamp(1.4rem, min(7.6vw, 4.6svh), 4rem); line-height: 1.08; }
-  .hero-visit { margin-block: 0.9rem; }
+  .hero-visit { margin-block: 0.9rem 1.1rem; }
 }
 /* Low phone screens: tighter words, smaller window; below 40rem the façade is taller than the screen and just scrolls */
 @media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) and (max-height: 46rem) {
-  .arrival { --ww: min(80vw, 29svh); --zoom: 14; }
+  .arrival { --ww: min(76vw, 27svh); --zoom: 15.5; }
   .stage { min-height: 40rem; }
   .welcome h1 { font-size: clamp(1.4rem, 7.4vw, 1.75rem); }
   .hero-visit { margin-block: 0.6rem 0.75rem; font-size: 1rem; line-height: 1.5; }
-  .welcome .door-button { padding: 0.6rem 1.1rem; font-size: 1rem; }
+  .signs { gap: 0.55rem; }
+  .signs .sign { padding-block: 0.4rem; font-size: 1rem; }
 }
 @media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) and (max-height: 39.99rem) {
   .arrival { height: auto; --ww: 12rem; }
   .stage { position: relative; min-height: 43rem; }
   .room, .dim, .facade, .welcome, .casement, .curtain { animation: none; }
 }
+/* Where the two signs do not fit side by side they stack at the same width */
+@media (max-width: 29.99rem), (min-width: 48rem) and (max-width: 78rem) and (min-aspect-ratio: 1/1) { .signs { display: grid; justify-content: start; } }
 /* The tour's white frame lines up with the text instead of hanging outside it */
 @media (max-width: 47.99rem) { .tour > .tour-frame { width: calc(100% - 16px); min-width: 0; } }
 @media (max-width: 26rem) { .topbar nav { display: grid; grid-template-columns: auto auto; } }
