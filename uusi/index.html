@@ -16,7 +16,22 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=74f93109">
+  <!-- The window's pictures are CSS backgrounds: fetched early so the room never shows through a missing sash -->
+  <link rel="preload" href="../img/ikkuna.webp" as="image" type="image/webp">
+  <link rel="preload" href="../img/puite-ulko.webp" as="image" type="image/webp">
+  <link rel="preload" href="../img/puite-ulko-2.webp" as="image" type="image/webp">
+  <link rel="preload" href="../img/puite-sisa.webp" as="image" type="image/webp">
+  <link rel="preload" href="../img/verho.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="style.css?v=94e90b66">
+  <script>
+    // Keep the room hidden until the window in front of it can be painted whole; give up waiting after 4 s
+    {
+      const root = document.documentElement;
+      root.classList.add('arriving');
+      const pictures = [...document.querySelectorAll('link[rel=preload][as=image]')].map(l => Object.assign(new Image(), { src: l.href }).decode().catch(() => {}));
+      Promise.race([Promise.all(pictures), new Promise(r => setTimeout(r, 4000))]).then(() => root.classList.remove('arriving'));
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#sisalto">Siirry sisältöön</a>
@@ -206,6 +221,57 @@
     <img alt="">
   </dialog>
   <script>
+    // Copy the façade's large backgrounds onto canvases so they zoom as finished pictures (see .painted in style.css); without this the CSS backgrounds stay
+    {
+      const facade = document.querySelector('.facade'), win = facade.querySelector('.window');
+      const parts = [
+        { el: facade.querySelector('.boards'), shade: true, hole: true },
+        { el: facade.querySelector('.branches'), bottom: true, hole: true },
+        { el: facade.querySelector('.frame') },
+      ];
+      const paint = ({ el, img, canvas, shade, hole, bottom }) => {
+        const w = el.offsetWidth, h = el.offsetHeight;
+        // No sharper than the picture itself
+        const cover = Math.max(w / img.naturalWidth, h / img.naturalHeight), k = Math.min(devicePixelRatio, Math.max(1, 1 / cover));
+        canvas.width = Math.round(w * k);
+        canvas.height = Math.round(h * k);
+        const c = canvas.getContext('2d');
+        c.scale(canvas.width / w, canvas.height / h);
+        const ih = img.naturalHeight * cover;
+        if (hole) c.drawImage(img, 0, bottom ? h - ih : 0, img.naturalWidth * cover, ih);
+        else c.drawImage(img, 0, 0, w, h);
+        if (shade) {
+          // linear-gradient(100deg, transparent 40%, rgb(40 4 8 / 0.3))
+          const a = 100 * Math.PI / 180, x = Math.sin(a), y = -Math.cos(a), r = (w * Math.abs(x) + h * Math.abs(y)) / 2;
+          const g = c.createLinearGradient(w / 2 - x * r, h / 2 - y * r, w / 2 + x * r, h / 2 + y * r);
+          g.addColorStop(0.4, 'rgb(40 4 8 / 0)');
+          g.addColorStop(1, 'rgb(40 4 8 / 0.3)');
+          c.fillStyle = g;
+          c.fillRect(0, 0, w, h);
+        }
+        // The opening, same proportions as --l, --r, --t and --b
+        if (hole) {
+          const ww = win.offsetWidth, wh = win.offsetHeight;
+          c.clearRect(win.offsetLeft + ww * 0.2075, win.offsetTop + wh * 0.1497, ww * 0.585, wh * 0.654);
+        }
+      };
+      Promise.all(parts.map(async p => {
+        p.img = new Image();
+        p.img.src = getComputedStyle(p.el).backgroundImage.match(/url\("([^"]+)"\)/g).pop().slice(5, -2);
+        await p.img.decode();
+        p.canvas = document.createElement('canvas');
+        p.canvas.addEventListener('contextrestored', () => paint(p));
+      })).then(() => {
+        // Also runs once at the start
+        new ResizeObserver(() => parts.forEach(paint)).observe(facade);
+        for (const p of parts) {
+          paint(p);
+          p.el.append(p.canvas);
+          p.el.classList.add('painted');
+        }
+      }).catch(() => {});
+    }
+
     // Load the Kuula tour inline only on click (no third-party requests before that); small screens open it in a new tab
     const wide = matchMedia('(min-width: 48rem)');
     for (const a of document.querySelectorAll('.tour-start')) {

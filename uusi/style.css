@@ -58,13 +58,14 @@ a:hover { text-decoration-thickness: 2px; }
    Scrolling draws the curtains, swings the casements outward and moves in through the opening until the visitor
    stands in the tupa. Without scroll-driven animations the façade stays put. */
 .arrival { --cx: 72%; --ww: min(42vw, 61svh); --wh: calc(var(--ww) * 1.3143); --wt: calc(51.5% - var(--wh) / 2); --cy: calc(var(--wt) + var(--wh) * 0.6087); position: relative; background: var(--hirsi); color: #fff; }
-.stage { position: relative; height: 100svh; min-height: 36rem; overflow: clip; }
+.stage { position: relative; height: 100svh; min-height: 36rem; overflow: clip; background: var(--hirsi); }
 .room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transform: translate(27.5vw, -5svh) scale(1.16); }
 /* Seen from the sunny yard the room is dim */
 .dim { position: absolute; inset: 0; background: rgb(14 10 8 / 0.42); }
-.facade { position: absolute; inset: 0; transform-origin: var(--cx) var(--cy); }
+.facade { position: absolute; inset: 0; transform-origin: var(--cx) var(--cy);
+  /* The edges of the opening */
+  --l: calc(var(--cx) - var(--ww) * 0.2925); --r: calc(var(--cx) + var(--ww) * 0.2925); --t: calc(var(--cy) - var(--wh) * 0.459); --b: calc(var(--cy) + var(--wh) * 0.195); }
 .facade .boards, .branches {
-  --l: calc(var(--cx) - var(--ww) * 0.2925); --r: calc(var(--cx) + var(--ww) * 0.2925); --t: calc(var(--cy) - var(--wh) * 0.459); --b: calc(var(--cy) + var(--wh) * 0.195);
   clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--l) var(--t), var(--r) var(--t), var(--r) var(--b), var(--l) var(--b), var(--l) var(--t)); }
 .window { position: absolute; left: calc(var(--cx) - var(--ww) / 2); top: var(--wt); width: var(--ww); height: var(--wh); perspective: calc(var(--ww) * 2.6); perspective-origin: 50% 60.87%; }
 .window i { position: absolute; }
@@ -80,6 +81,16 @@ a:hover { text-decoration-thickness: 2px; }
 .casement:last-child::after { background-image: url(../img/puite-ulko.webp); }
 .casement b { position: absolute; top: 0; bottom: 0; right: 0; width: var(--thick); transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(90deg, #8f8d88, #c9c7c0 25% 80%, #a3a19b); }
 .casement:last-child b { right: auto; left: 0; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #dedcd5, #efede6 30%, #cfcdc6); }
+
+/* The script in index.html copies the wall, the frame and the shadow onto canvases. The browser paints ordinary backgrounds in tiles
+   and at large sizes drops some while they zoom, showing the room through the wall; a canvas is one finished picture */
+.facade .painted { background: none; clip-path: none; }
+.painted canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Until the window's pictures are ready (script in index.html) the opening stays dark, then the window appears and the room lights up behind it */
+.room { transition: opacity 0.4s 0.15s; }
+.arriving .room { opacity: 0; transition: none; }
+.arriving .window { visibility: hidden; }
 
 /* White lettering on the battened wall: a slight drop shadow keeps it clear of the dark gaps */
 .welcome h1, .hero-visit, .visit-head, .visit-dates .season, .visit-info { text-shadow: 0 1px 2px rgb(35 4 4 / 0.65), 0 2px 9px rgb(35 4 4 / 0.5); }
@@ -108,19 +119,22 @@ a:hover { text-decoration-thickness: 2px; }
     .curtain { animation-name: draw; animation-range: contain 2% contain 40%; animation-timing-function: ease-in-out; }
     .casement { animation-name: open-left; animation-range: contain 4% contain 48%; animation-timing-function: ease-in-out; }
     .casement:last-child { animation-name: open-right; animation-range: contain 8% contain 52%; }
-    .welcome { animation-name: leave; animation-range: contain 14% contain 38%; }
+    .welcome { animation-name: leave, hide; animation-range: contain 14% contain 38%; }
     .dim { animation-name: fade; animation-range: contain 25% contain 72%; }
     .room { animation-name: settle; animation-range: contain 20% contain 80%; animation-timing-function: ease-in-out; }
-    .facade { animation-name: step-in; animation-range: contain 22% contain 88%; animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.5); }
+    .facade { animation-name: step-in, hide; animation-range: contain 22% contain 88%; animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.5), linear; }
   }
 }
 @keyframes draw { to { transform: scaleX(0.5); } }
 @keyframes open-left { to { transform: rotateY(-112deg); } }
 @keyframes open-right { to { transform: rotateY(112deg); } }
-@keyframes leave { to { opacity: 0; visibility: hidden; } }
+/* visibility stays in its own keyframes: mixed in with transform or opacity it keeps that animation off the compositor,
+   and the wall then lags behind the room when the page is busy */
+@keyframes hide { to { visibility: hidden; } }
+@keyframes leave { to { opacity: 0; } }
 @keyframes fade { to { opacity: 0; } }
 @keyframes settle { to { transform: none; } }
-@keyframes step-in { to { transform: scale(var(--zoom, 8)); visibility: hidden; } }
+@keyframes step-in { to { transform: scale(var(--zoom, 8)); } }
 
 /* The museum */
 .house { display: grid; gap: clamp(1.5rem, 3vw, 3rem); padding-block: var(--gap); }
