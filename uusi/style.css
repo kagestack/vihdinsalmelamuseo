@@ -132,10 +132,9 @@ a:hover { text-decoration-thickness: 2px; }
   .house-yard { grid-column: 8 / -1; padding-left: 0; align-self: start; }
 }
 
-/* History: a rag rug runs down the tupa's floorboards and is woven as the page scrolls */
-.history { position: relative; display: grid; grid-template-columns: clamp(3.25rem, 25vw, 24rem) minmax(0, 1fr); column-gap: clamp(1.25rem, 6vw, 7rem); padding: 0 var(--pad); background:
-    repeating-linear-gradient(90deg, rgb(40 50 50 / 0.28) 0 1px, rgb(255 255 255 / 0.5) 1px 2px, transparent 2px 148px, rgb(40 50 50 / 0.2) 148px 149px, rgb(60 80 80 / 0.05) 149px 331px),
-    var(--lattia); }
+/* History: a rag rug runs beside the years and is woven as the page scrolls */
+.history { position: relative; display: grid; grid-template-columns: clamp(3rem, 25vw - 3rem, 24rem) minmax(0, 1fr); column-gap: clamp(1.25rem, 6vw, 7rem); padding: 0 var(--pad); background: var(--lattia); }
+@media (min-width: 60rem) { .history { grid-template-columns: clamp(12rem, 25vw, 24rem) minmax(0, 1fr); } }
 .rug { --hapsu: clamp(18px, 3vw, 44px); position: relative; margin-block: clamp(2.5rem, 6vw, 6rem); filter: drop-shadow(0 5px 7px rgb(20 25 25 / 0.4)); }
 .rug::before { content: ""; position: absolute; inset: var(--hapsu) 0; background: url(../img/rasymatto.webp) top / 100% auto repeat-y; }
 /* Warp fringe at both ends */
@@ -153,7 +152,7 @@ a:hover { text-decoration-thickness: 2px; }
 .history dl { margin-top: clamp(2.5rem, 6vw, 5rem); display: grid; gap: clamp(2.25rem, 5.5vw, 4.75rem); }
 .history dt { font: clamp(2.5rem, 5.4vw, 5rem)/1 var(--serif); letter-spacing: -0.02em; color: var(--punamulta); margin-bottom: 0.75rem; }
 .history .wordy dt { font-size: clamp(1.75rem, 3.2vw, 3rem); }
-.history dd { max-width: 36em; }
+.history dd { max-width: 36em; text-wrap: pretty; }
 
 /* Virtual tour: behind the blue double doors */
 .tour { padding: var(--gap) var(--pad); background: var(--ovi); color: #fff; }
@@ -233,30 +232,31 @@ a:hover { text-decoration-thickness: 2px; }
 .lightbox-close { position: absolute; z-index: 1; top: 1rem; right: 1rem; padding: 0.7rem 1.2rem; border: 0; background: #fff; color: var(--teksti); font: 600 1rem var(--sans); cursor: pointer; }
 .lightbox :focus-visible { outline-color: var(--ovi-vaalea); }
 
-/* Phones and portrait tablets: the window sits below the words */
+/* Phones and portrait tablets: the window sits at the bottom, the words are centred between it and the menu */
 @media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
-  .arrival { --cx: 50%; --ww: min(82vw, 37svh); --wt: calc(100% - var(--wh) * 0.97); --zoom: 9; }
+  .arrival { --cx: 50%; --ww: min(82vw, 37svh); --wt: calc(100% - var(--wh) * 0.97); --zoom: 11; }
   .stage { min-height: 38rem; }
   .room { object-position: 45% 70%; transform: translateY(13svh) scale(1.3); }
   .topbar nav { font-size: 1rem; }
-  .welcome { top: clamp(6.25rem, 15svh, 10rem); bottom: auto; width: auto; right: var(--pad); }
-  .welcome h1 { font-size: clamp(1.75rem, min(8.2vw, 4.6svh), 4rem); }
+  .welcome { inset: 5.75rem var(--pad) calc(var(--wh) * 0.937); width: auto; display: grid; align-content: safe center; justify-items: start; padding-block: 1rem; }
+  .welcome h1 { font-size: clamp(1.4rem, min(7.6vw, 4.6svh), 4rem); line-height: 1.08; }
   .hero-visit { margin-block: 0.9rem; }
 }
 /* Low phone screens: tighter words, smaller window; below 40rem the façade is taller than the screen and just scrolls */
 @media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) and (max-height: 46rem) {
-  .arrival { --ww: min(80vw, 31svh); }
+  .arrival { --ww: min(80vw, 29svh); --zoom: 14; }
   .stage { min-height: 40rem; }
-  .welcome { top: 5.75rem; }
-  .welcome h1 { font-size: 1.625rem; }
-  .hero-visit { margin-block: 0.6rem; font-size: 1rem; line-height: 1.5; }
+  .welcome h1 { font-size: clamp(1.4rem, 7.4vw, 1.75rem); }
+  .hero-visit { margin-block: 0.6rem 0.75rem; font-size: 1rem; line-height: 1.5; }
   .welcome .door-button { padding: 0.6rem 1.1rem; font-size: 1rem; }
 }
 @media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) and (max-height: 39.99rem) {
   .arrival { height: auto; --ww: 12rem; }
-  .stage { position: relative; }
+  .stage { position: relative; min-height: 43rem; }
   .room, .dim, .facade, .welcome, .casement, .curtain { animation: none; }
 }
+/* The tour's white frame lines up with the text instead of hanging outside it */
+@media (max-width: 47.99rem) { .tour > .tour-frame { width: calc(100% - 16px); min-width: 0; } }
 @media (max-width: 26rem) { .topbar nav { display: grid; grid-template-columns: auto auto; } }
 
 @media (prefers-reduced-motion: reduce) { .leaf { transition: none; } }

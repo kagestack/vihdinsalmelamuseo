@@ -180,7 +180,7 @@
     </section>
 
     <section class="foundation" aria-labelledby="saatio">
-      <h2 id="saatio">Pirkko ja Reino Ritvalan <span class="nowrap">Salmela-säätiön</span> hallitus 2025</h2>
+      <h2 id="saatio">Pirkko ja Reino Ritvalan <span class="nowrap">Salmela-säätiön</span> <span class="nowrap">hallitus 2025</span></h2>
       <ul class="board">
         <li><strong>Volter Pousar</strong> puheenjohtaja</li>
         <li><strong>Juha Ritvala</strong> varapuheenjohtaja</li>
@@ -224,7 +224,7 @@
       for (const t of document.querySelectorAll('time')) if (closes(t) < now) t.classList.add('past');
       const next = [...document.querySelectorAll('.hero-dates time')].find(t => closes(t) >= now);
       for (const p of document.querySelectorAll('.season')) {
-        if (next) p.textContent = `${p.dataset.next} ${next.textContent} klo 12–15`;
+        if (next) p.textContent = `${p.dataset.next} ${next.textContent} klo\u00a012–15`;
         else p.textContent = p.dataset.over;
       }
       document.body.classList.toggle('season-over', !next);
