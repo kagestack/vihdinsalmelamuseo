@@ -41,11 +41,11 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* Links painted like the front door */
 /* Small painted boards nailed to the wall */
-.sign { position: relative; display: inline-block; padding: 0.5rem 1.35rem; background: #e4e2dc url(../img/maali.webp) center / cover; color: #5b1a12; font: 400 1.0625rem/1.35 var(--serif); text-decoration: none; text-shadow: none; box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.75), inset -1px -2px 1px rgb(60 50 45 / 0.45), 3px 4px 3px rgb(35 4 6 / 0.45), 1px 2px 9px rgb(35 4 6 / 0.25); }
+.sign { position: relative; display: inline-block; padding: 0.5rem 1.35rem; background: linear-gradient(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.45)), #e4e2dc url(../img/maali.webp) center / cover; color: #2a0b07; font: 400 1.0625rem/1.35 var(--serif); text-decoration: none; text-shadow: none; box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.75), inset -1px -2px 1px rgb(60 50 45 / 0.45), 3px 4px 3px rgb(35 4 6 / 0.45), 1px 2px 9px rgb(35 4 6 / 0.25); }
 .sign::before, .sign::after { content: ""; position: absolute; top: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8d867c, #3b342e 70%); }
 .sign::before { left: 8px; }
 .sign::after { right: 8px; }
-.sign:hover { color: #2a0b07; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.sign:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .signs { display: flex; flex-wrap: wrap; gap: 0.7rem 0.8rem; }
 
 /* Board-and-batten wall in low sun with a bare spring tree's shadow on it (rendered textures, see README) */
