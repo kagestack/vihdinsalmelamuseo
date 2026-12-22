@@ -1,152 +1,252 @@
-@font-face { font-family: "Bodoni Moda"; src: url(fonts/bodoni-moda-italic.woff2) format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
-@font-face { font-family: "Caslon Display"; src: url(fonts/caslon-display.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Caslon Text"; src: url(fonts/caslon-text.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Caslon Text"; src: url(fonts/caslon-text-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Caslon Text"; src: url(fonts/caslon-text-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Young Serif"; src: url(fonts/young-serif.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Albert Sans"; src: url(fonts/albert-sans.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
 
-/* Oxblood panels (a redder take on the old site's #180707) with a champagne highlight; deep red accent on white */
-/* Highlight alternatives, AAA on #2a0c0a: apricot #f2b27a, rosy gold #e6b38f */
+/* Colours come from the house: red boards, white window casings, the blue front door, the tupa's dark logs and grey floor */
 :root {
-  --seina: #2a0c0a;
-  --vihrea: #7a1d1a;
-  --pellava: #f4f0e9;
-  --kulta: #ead2a4;
-  --paperi: #ffffff;
-  --paperi-2: #f3f1ec;
-  --teksti: #1e1514;
-  --himmea: #3f3a34;
-  --kulta-tumma: #7a1d1a;
-  --display: "Caslon Display", Georgia, serif;
-  --serif: "Caslon Text", Georgia, serif;
+  --punamulta: #a13727;
+  --punamulta-tumma: #6d1f17;
+  --valkoinen: #ffffff;
+  --ovi: #2b5c84;
+  --ovi-vaalea: #9cc4e4;
+  --hirsi: #2a1711;
+  --lattia: #dde2e1;
+  --lamppu: #ffdc94;
+  --teksti: #211614;
+  --serif: "Young Serif", "Rockwell", Georgia, serif;
   --sans: "Albert Sans", system-ui, sans-serif;
-  --pad: clamp(1.25rem, 5vw, 4rem);
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --gap: clamp(4rem, 9vw, 8.5rem);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
-body { margin: 0; font: 1.125rem/1.7 var(--serif); color: var(--teksti); background: var(--paperi); }
+body { margin: 0; font: 1.125rem/1.6 var(--sans); color: var(--teksti); background: var(--valkoinen); overflow-x: clip; }
 img { max-width: 100%; height: auto; display: block; }
-p { margin: 0 0 1rem; }
-h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
-a { color: inherit; text-decoration-color: var(--vihrea); text-underline-offset: 0.2em; }
-a:hover { color: var(--kulta-tumma); }
-:focus-visible { outline: 2px solid var(--teksti); outline-offset: 3px; }
-.hero :focus-visible, .visit :focus-visible, .site-footer :focus-visible { outline-color: var(--pellava); }
-.hero a, .visit a, .site-footer a { text-decoration-color: var(--kulta); }
+figure, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
+p:last-child { margin-bottom: 0; }
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 4.4vw, 4rem); line-height: 1.06; letter-spacing: -0.015em; }
+h3 { font-size: 1.375rem; line-height: 1.25; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .nowrap { white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.caps { font-size: 0.9em; letter-spacing: 0.06em; }
-
-.skip-link { font-family: var(--sans); position: absolute; left: 1rem; top: -5rem; z-index: 1; padding: 0.75rem 1rem; background: var(--pellava); color: var(--seina); }
+.lead { font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.45; }
+.skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 9; padding: 0.75rem 1rem; background: var(--valkoinen); color: var(--teksti); }
 .skip-link:focus { top: 1rem; }
 
-/* Hero: text on the green wall, the photo fills the rest edge to edge */
-.hero { display: grid; background: var(--seina); color: var(--pellava); }
-.hero a:hover { color: var(--kulta); }
-.hero-text { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(2.5rem, 7vw, 5rem); padding: clamp(1.25rem, 3vw, 2.5rem) var(--pad) clamp(2.5rem, 5vw, 4rem); }
-/* Logo as the hero's emblem: larger, gilt roof, a gilt rule separating it from the headline */
-.brand { width: fit-content; }
-.brand img { width: clamp(9rem, 14vw, 12.5rem); height: auto; }
-.brand p { margin: 1rem 0 0; padding-top: 0.9rem; border-top: 1px solid var(--kulta); white-space: nowrap; font: 0.8125rem var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--pellava); }
-.hero h1 { margin: 0; font-size: clamp(2.75rem, 4.6vw, 4.75rem); line-height: 1.04; }
-.hero h1 em { display: block; margin-top: 0.35em; font: italic 400 0.55em/1.2 "Bodoni Moda", Didot, serif; color: var(--kulta); }
-.label { margin-bottom: 0.5rem; font-family: var(--sans); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--kulta); }
-.hero-dates { margin-bottom: 0.75rem; font: 400 clamp(1.6rem, 2.4vw, 2.1rem)/1.2 var(--display); }
-.hero-dates time { margin-right: 0.6em; white-space: nowrap; }
-.hero-visit > p:not(.label, .hero-dates) { margin: 0; font: 1rem var(--sans); }
-.hero-photo { position: relative; aspect-ratio: 4 / 3; }
-.hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-@media (min-width: 60rem) {
-  .hero { grid-template-columns: minmax(24rem, 2fr) 3fr; min-height: min(100svh, 62rem); }
-  .hero-photo { aspect-ratio: auto; }
+/* Links painted like the front door */
+.door-button { display: inline-block; padding: 0.8rem 1.4rem; background: var(--ovi); color: #fff; font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 2px var(--ovi), inset 0 0 0 3px rgb(255 255 255 / 0.45), 0 3px 0 rgb(40 5 5 / 0.45); }
+.door-button:hover { background: #214b6e; }
+
+/* Board-and-batten wall with a bare spring tree's shadow on it, as in the photo of the house */
+.boards { position: absolute; inset: 0; background:
+    linear-gradient(100deg, rgb(255 170 120 / 0.13), transparent 45%, rgb(50 0 10 / 0.28)),
+    repeating-linear-gradient(90deg, transparent 0 217px, rgb(40 0 0 / 0.09) 217px 279px, rgb(255 190 150 / 0.05) 279px 403px),
+    repeating-linear-gradient(90deg, rgb(255 200 170 / 0.16) 0 1px, transparent 1px 13px, rgb(45 4 4 / 0.55) 13px 15px, rgb(45 4 4 / 0.18) 15px 20px, transparent 20px 62px),
+    var(--punamulta); }
+.boards::after { content: ""; position: absolute; inset: 0; background: url(img/puun-varjo.webp) 0 100% / cover no-repeat; }
+
+/* Façade: .room fills the stage behind a wall that has a real hole (clip-path) where the window is.
+   --cx/--cy is the middle of the window and --w/--h its size; scrolling opens the casements and scales the wall
+   up around that point until the visitor stands in the tupa. Without scroll-driven animations the façade stays put. */
+.arrival { --cx: 72%; --cy: 53%; --w: min(37vw, 60svh); --h: 66svh; --casing: clamp(13px, 1.7vw, 26px); position: relative; background: var(--hirsi); color: #fff; }
+.stage { position: relative; height: 100svh; min-height: 36rem; overflow: clip; }
+.room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transform: translate(27vw, -2svh) scale(1.08); }
+.facade { position: absolute; inset: 0; transform-origin: var(--cx) var(--cy); }
+.facade .boards {
+  --l: calc(var(--cx) - var(--w) / 2); --r: calc(var(--cx) + var(--w) / 2); --t: calc(var(--cy) - var(--h) / 2); --b: calc(var(--cy) + var(--h) / 2);
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--l) var(--t), var(--r) var(--t), var(--r) var(--b), var(--l) var(--b), var(--l) var(--t)); }
+.window { position: absolute; left: calc(var(--cx) - var(--w) / 2); top: calc(var(--cy) - var(--h) / 2); width: var(--w); height: var(--h); perspective: 1600px; }
+/* Casing boards, then the cornice and the sill */
+.window::before { content: ""; position: absolute; inset: calc(-1 * var(--casing)); border: var(--casing) solid #f3f4f1; box-shadow: 10px 14px 18px rgb(40 0 0 / 0.5), inset 0 0 0 1px rgb(30 20 20 / 0.5), inset 8px 12px 22px rgb(0 0 0 / 0.55); }
+.window::after { content: ""; position: absolute; inset: calc(-1.75 * var(--casing)) calc(-1.6 * var(--casing)); pointer-events: none; background:
+    linear-gradient(#fff 0 70%, #b9bcb9) top / 100% calc(var(--casing) * 0.8) no-repeat,
+    linear-gradient(#fff 0 60%, #a9adab) bottom / 100% calc(var(--casing) * 0.8) no-repeat; filter: drop-shadow(0 6px 5px rgb(40 0 0 / 0.45)); }
+.casement { position: absolute; z-index: 1; top: 0; bottom: 0; width: 50%; --bar: clamp(5px, 0.6vw, 9px); border: calc(var(--bar) * 1.5) solid #f7f8f5; box-shadow: inset 0 0 0 1px rgb(30 20 20 / 0.35), inset 3px 4px 8px rgb(0 0 0 / 0.35); background:
+    linear-gradient(#f7f8f5 0 0) 0 33.3% / 100% var(--bar) no-repeat,
+    linear-gradient(#f7f8f5 0 0) 0 66.6% / 100% var(--bar) no-repeat,
+    linear-gradient(115deg, rgb(200 225 245 / 0.3), rgb(200 225 245 / 0.04) 38%, transparent 60%, rgb(200 225 245 / 0.12)); }
+.casement:first-child { left: 0; transform-origin: 0 50%; }
+.casement:last-child { right: 0; transform-origin: 100% 50%; }
+
+.topbar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding: clamp(1rem, 2.4vw, 2rem) var(--pad); }
+.logo img { width: clamp(5.5rem, 8vw, 7.5rem); }
+.topbar nav { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: clamp(1rem, 2.4vw, 2.25rem); font-weight: 600; font-size: 1.0625rem; }
+.topbar nav a { padding-block: 0.4rem; text-decoration: none; text-shadow: 0 1px 6px rgb(60 0 0 / 0.6); }
+.topbar nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+.welcome { position: absolute; left: var(--pad); bottom: clamp(2rem, 9svh, 6rem); width: min(41vw, 40rem); }
+.welcome h1 { font-size: clamp(2rem, min(4.3vw, 7.6svh), 4.6rem); line-height: 1.03; letter-spacing: -0.02em; text-shadow: 0 1px 0 rgb(70 0 0 / 0.5); }
+.hero-visit { margin-block: clamp(1.25rem, 4svh, 2.5rem) clamp(1rem, 3svh, 1.75rem); }
+.hero-visit p { margin: 0; }
+.season { font-weight: 700; }
+.hero-visit .hero-dates { margin-block: 0.15rem 0.35rem; font: clamp(1.35rem, 2.1vw, 2rem)/1.25 var(--serif); }
+.hero-dates time { margin-right: 0.55em; white-space: nowrap; }
+.season-over .hero-dates { display: none; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+    .arrival { height: 270svh; view-timeline: --arrival; }
+    .stage { position: sticky; top: 0; }
+    .room, .facade, .welcome, .casement { animation: linear both; animation-timeline: --arrival; }
+    .casement { animation-name: open-left; animation-range: contain 2% contain 45%; }
+    .casement:last-child { animation-name: open-right; }
+    .welcome { animation-name: leave; animation-range: contain 12% contain 40%; }
+    .room { animation-name: settle; animation-range: contain 18% contain 78%; animation-timing-function: ease-in-out; }
+    .facade { animation-name: step-in; animation-range: contain 25% contain 88%; animation-timing-function: ease-in; }
+  }
 }
+@keyframes open-left { to { transform: rotateY(-122deg); } }
+@keyframes open-right { to { transform: rotateY(122deg); } }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
+@keyframes settle { to { transform: none; } }
+@keyframes step-in { to { transform: scale(var(--zoom, 5.2)); visibility: hidden; } }
 
-/* Chapters: years and labels in the margin beside the text */
-section:nth-of-type(even) { background: var(--paperi-2); }
-.chapter { max-width: 76rem; margin-inline: auto; padding: clamp(3.5rem, 8vw, 7rem) var(--pad); display: grid; }
-.chapter h2 { margin: 0 0 clamp(2rem, 4vw, 3rem); font-size: clamp(2.25rem, 4.5vw, 3.75rem); line-height: 1.06; }
-.kicker { margin: 0 0 0.5rem; font: italic 1.25rem/1.4 var(--serif); color: var(--kulta-tumma); }
-.marks { margin: 0; align-items: baseline; }
-.marks dt { font: 400 1.6rem/1.15 var(--display); color: var(--kulta-tumma); }
-.marks dd { margin: 0.25rem 0 2.25rem; }
-.marks dd:last-child, .marks dd > :last-child { margin-bottom: 0; }
-.portraits { margin-top: clamp(3rem, 6vw, 4.5rem); }
-@media (min-width: 56rem) {
-  .chapter { grid-template-columns: minmax(8rem, 1fr) minmax(0, 38rem) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); }
-  .chapter > * { grid-column: 2; }
-  .chapter > .portraits { grid-column: 1 / -1; }
-  .chapter > .wide, .chapter > #vierailu-otsikko { grid-column: 2 / -1; }
-  .marks { grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; }
-  .marks dt { grid-column: 1; text-align: right; }
-  .marks dd { grid-column: 2; margin-top: 0; }
-}
-
-/* Whole building photo, never cropped: as wide as fits while its height stays within the viewport */
-.building { width: min(100% - 2 * var(--pad), 130svh); margin: 0 auto; padding-top: clamp(3.5rem, 8vw, 7rem); }
-
-figure { margin: 0; }
-
-/* Wide photos break out of the text column (max 1200px); chapters around them close up */
-.wide { width: min(100% - 2 * var(--pad), 1200px); margin: 0 auto; }
-.wide:last-child { padding-bottom: clamp(3.5rem, 8vw, 7rem); }
-.chapter:has(+ .wide) { padding-bottom: clamp(2rem, 4vw, 3rem); }
-.wide + .chapter { padding-top: clamp(2rem, 4vw, 3rem); }
-.inline-figure { margin-top: 1.5rem; max-width: 623px; }
-
-/* Click-to-enlarge */
+/* The museum */
+.house { display: grid; gap: clamp(1.5rem, 3vw, 3rem); padding-block: var(--gap); }
+.house-text { padding-inline: var(--pad); }
+.house h2 { margin-bottom: 1.5rem; }
+.house-yard { padding-inline: var(--pad); }
 .zoom { display: block; cursor: zoom-in; }
 .zoom img { width: 100%; }
+@media (min-width: 60rem) {
+  .house { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+  .house-text { grid-column: 1 / 6; padding-right: 0; align-self: center; }
+  .house-front { grid-column: 6 / -1; }
+  .house-room { grid-column: 1 / 8; }
+  .house-yard { grid-column: 8 / -1; padding-left: 0; align-self: start; }
+}
+
+/* History: a rag rug runs down the tupa's floorboards and is woven as the page scrolls */
+.history { position: relative; display: grid; grid-template-columns: clamp(3.25rem, 25vw, 24rem) minmax(0, 1fr); column-gap: clamp(1.25rem, 6vw, 7rem); padding: 0 var(--pad); background:
+    repeating-linear-gradient(90deg, rgb(40 50 50 / 0.28) 0 1px, rgb(255 255 255 / 0.5) 1px 2px, transparent 2px 148px, rgb(40 50 50 / 0.2) 148px 149px, rgb(60 80 80 / 0.05) 149px 331px),
+    var(--lattia); }
+.rug { --hapsu: clamp(18px, 3vw, 44px); position: relative; margin-block: clamp(2.5rem, 6vw, 6rem); filter: drop-shadow(0 5px 7px rgb(20 25 25 / 0.4)); }
+.rug::before { content: ""; position: absolute; inset: var(--hapsu) 0; background: url(img/rasymatto.webp) top / 100% auto repeat-y; }
+/* Warp fringe at both ends */
+.rug::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #f6f4ec 0 2px, #b7b3a6 2px 3px, transparent 3px 6px) top / 100% var(--hapsu) no-repeat, repeating-linear-gradient(90deg, #f6f4ec 0 2px, #b7b3a6 2px 3px, transparent 3px 6px) bottom / 100% var(--hapsu) no-repeat; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .history { view-timeline: --weave; }
+    .rug { animation: weave linear both; animation-timeline: --weave; animation-range: entry 35% exit 0%; }
+  }
+}
+@keyframes weave { from { clip-path: inset(-10px -20px 92% -20px); } to { clip-path: inset(-10px -20px -20px -20px); } }
+.history-text { padding-block: var(--gap); max-width: 58rem; }
+.history h2 { margin-bottom: 1.25rem; }
+.history .lead { max-width: 34em; }
+.history dl { margin-top: clamp(2.5rem, 6vw, 5rem); display: grid; gap: clamp(2.25rem, 5.5vw, 4.75rem); }
+.history dt { font: clamp(2.5rem, 5.4vw, 5rem)/1 var(--serif); letter-spacing: -0.02em; color: var(--punamulta); margin-bottom: 0.75rem; }
+.history .wordy dt { font-size: clamp(1.75rem, 3.2vw, 3rem); }
+.history dd { max-width: 36em; }
+
+/* Virtual tour: behind the blue double doors */
+.tour { padding: var(--gap) var(--pad); background: var(--ovi); color: #fff; }
+.tour > * { width: min(100%, 1200px, (100svh - 7rem) * 16 / 9); min-width: min(100%, 40rem); margin-inline: auto; }
+.tour-head { margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+.tour-head h2 { margin-bottom: 0.75rem; }
+.tour-frame { position: relative; aspect-ratio: 4 / 3; background: #120b09; overflow: clip; box-shadow: 0 0 0 clamp(8px, 1.2vw, 16px) #f3f4f1, 0 0 0 calc(clamp(8px, 1.2vw, 16px) + 1px) rgb(0 0 0 / 0.35), 0 18px 40px 12px rgb(5 20 35 / 0.45); }
+.tour-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tour-start { perspective: 1800px; }
+.tour-start img { width: 100%; height: 100%; object-fit: cover; }
+.leaf { position: absolute; top: 0; bottom: 0; width: 50%; background:
+    linear-gradient(90deg, rgb(10 30 50 / 0.35), transparent 12% 88%, rgb(10 30 50 / 0.35)), #5d93bf;
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1); }
+.leaf::before, .leaf::after { content: ""; position: absolute; inset: 7% 14% 55%; background: #6ba0ca; box-shadow: inset 5px 6px 0 rgb(15 45 75 / 0.55), inset -4px -4px 0 rgb(225 240 252 / 0.5), 0 0 0 2px rgb(15 45 75 / 0.25); }
+.leaf::after { inset: 52% 14% 7%; }
+.leaf:nth-of-type(1) { left: 0; transform-origin: 0 50%; transform: rotateY(-58deg); }
+.leaf:nth-of-type(2) { right: 0; transform-origin: 100% 50%; transform: rotateY(58deg); }
+.tour-start:hover .leaf:nth-of-type(1), .tour-start:focus-visible .leaf:nth-of-type(1) { transform: rotateY(-72deg); }
+.tour-start:hover .leaf:nth-of-type(2), .tour-start:focus-visible .leaf:nth-of-type(2) { transform: rotateY(72deg); }
+.tour-start.open .leaf:nth-of-type(1) { transform: rotateY(-100deg); }
+.tour-start.open .leaf:nth-of-type(2) { transform: rotateY(100deg); }
+.tour-button { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 1rem 1.6rem; background: #fff; color: var(--teksti); font-weight: 700; white-space: nowrap; box-shadow: 0 6px 20px rgb(0 0 0 / 0.5); }
+.tour-alt { margin-top: clamp(1.5rem, 2.5vw, 2rem); text-align: right; }
+@media (min-width: 48rem) { .tour-frame { aspect-ratio: 16 / 9; } }
+
+/* Art: the chamber's log walls */
+.art { background: var(--hirsi); color: #fff; display: grid; }
+.art figure { min-height: 100%; }
+.art .zoom, .art .zoom img { height: 100%; object-fit: cover; }
+.art-text { padding: clamp(3rem, 6vw, 6rem) var(--pad); align-self: center; }
+.art h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); margin-bottom: 1.5rem; }
+.artists { margin-block: 1.5rem; font: clamp(1.6rem, 2.5vw, 2.4rem)/1.35 var(--serif); color: var(--lamppu); }
+@media (min-width: 60rem) { .art { grid-template-columns: 3fr 2fr; } .art-text { padding-left: clamp(2rem, 4vw, 4.5rem); } }
+
+/* Founders */
+.founders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3.5vw, 4rem); padding: var(--gap) var(--pad); }
+.founders-text { grid-column: 1 / -1; }
+.founders h2 { margin-bottom: 1.5rem; }
+.founders figcaption { margin-top: 1.25rem; font-size: 1.0625rem; }
+.founders figcaption p { margin-bottom: 0.5rem; }
+.founders h3 { margin-bottom: 0.4rem; }
+@media (min-width: 60rem) { .founders { grid-template-columns: 4fr 3fr 3fr; } .founders-text { grid-column: auto; } }
+@media (max-width: 30rem) { .founders figure { grid-column: 1 / -1; } }
+
+/* Visit: back outside. The dates are window panes, lit until the day has passed */
+.visit { position: relative; background: var(--punamulta); color: #fff; overflow: clip; }
+.visit-inner { position: relative; display: grid; gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 6vw, 6rem); padding: var(--gap) var(--pad); }
+.visit h2 { font-size: clamp(3rem, 9.5vw, 9rem); line-height: 0.95; margin-bottom: 1.25rem; text-shadow: 0 1px 0 rgb(70 0 0 / 0.5); }
+.panes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 1vw, 13px); padding: clamp(12px, 1.8vw, 26px); margin-top: 1.5rem; background: #f3f4f1; box-shadow: 0 -8px 0 -1px #fff, 0 9px 0 -1px #d5d8d5, 10px 18px 22px rgb(40 0 0 / 0.5); }
+.panes time { display: grid; place-content: center; justify-items: center; height: 100%; min-height: clamp(8rem, 19vw, 16rem); font-size: clamp(0.95rem, 1.4vw, 1.25rem); color: #3a1c08; background: radial-gradient(circle at 50% 35%, #fff1c9, var(--lamppu) 45%, #eda94c); box-shadow: inset 3px 5px 12px rgb(60 20 0 / 0.5); }
+.panes b { font: 400 clamp(1.5rem, 4.2vw, 3.75rem)/1.05 var(--serif); }
+.panes .past { color: #d3dfe8; background: linear-gradient(125deg, #45586a, #1d2833 45%, #24313d 70%, #3a4b5a); }
+.visit-info { display: grid; gap: 2.25rem; }
+.visit-info h3 { margin-bottom: 0.5rem; font-size: 1.625rem; }
+.mail { font-weight: 600; overflow-wrap: anywhere; }
+@media (min-width: 60rem) {
+  .visit-inner { grid-template-columns: 7fr 4fr; align-items: end; }
+  .visit-head { grid-column: 1 / -1; }
+}
+
+/* Foundation */
+.foundation { padding: var(--gap) var(--pad); display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+.foundation h2 { font-size: clamp(1.6rem, 2.8vw, 2.5rem); max-width: 22em; }
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem; }
+.board strong { display: block; font: 400 1.375rem/1.3 var(--serif); }
+
+.site-footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; padding: 2.5rem var(--pad); background: var(--hirsi); color: #fff; font-size: 1rem; }
+
+/* 404 */
+.notfound { min-height: 100svh; display: grid; place-content: center; gap: 1.25rem; padding: var(--pad); text-align: center; background: var(--punamulta); color: #fff; }
+.notfound h1 { font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.05; }
+
+/* Click-to-enlarge */
 .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; cursor: zoom-out; }
 .lightbox::backdrop { background: rgb(0 0 0 / 0.9); }
 .lightbox img { position: absolute; inset: 0; margin: auto; max-width: calc(100vw - 2rem); max-height: calc(100dvh - 5rem); width: auto; height: auto; }
-.lightbox-close { position: absolute; top: 1rem; right: 1rem; padding: 0.5rem 1rem; border: 1px solid var(--kulta); background: var(--seina); color: var(--pellava); font: 600 1rem var(--sans); cursor: pointer; }
-.lightbox :focus-visible { outline-color: var(--pellava); }
+.lightbox-close { position: absolute; z-index: 1; top: 1rem; right: 1rem; padding: 0.7rem 1.2rem; border: 0; background: #fff; color: var(--teksti); font: 600 1rem var(--sans); cursor: pointer; }
+.lightbox :focus-visible { outline-color: var(--ovi-vaalea); }
 
-.portraits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 3rem; }
-.portraits .zoom { width: min(100%, 20rem); margin-bottom: 1.25rem; }
-.portraits figcaption { font: 0.9375rem/1.55 var(--sans); color: var(--himmea); }
-.portraits figcaption p { margin: 0 0 0.4rem; }
-.portraits strong { display: block; margin-bottom: 0.25rem; font: 700 1.0625rem/1.3 var(--serif); color: var(--teksti); }
+/* Phones and portrait tablets: the window sits below the words */
+@media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+  .arrival { --cx: 50%; --cy: 76%; --w: min(74vw, 40svh); --h: 35svh; --zoom: 8; }
+  .stage { min-height: 38rem; }
+  .room { object-position: 46% 70%; transform: translateY(9svh) scale(1.2); }
+  .topbar nav { font-size: 1rem; }
+  .welcome { top: clamp(6.25rem, 15svh, 10rem); bottom: auto; width: auto; right: var(--pad); }
+  .welcome h1 { font-size: clamp(1.75rem, min(8.2vw, 4.6svh), 4rem); }
+  .hero-visit { margin-block: 0.9rem; }
+}
+/* Low phone screens: tighter words, smaller window; below 40rem the façade is taller than the screen and just scrolls */
+@media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) and (max-height: 46rem) {
+  .arrival { --cy: 79%; --h: 31svh; --casing: 11px; }
+  .stage { min-height: 40rem; }
+  .welcome { top: 5.75rem; }
+  .welcome h1 { font-size: 1.625rem; }
+  .hero-visit { margin-block: 0.6rem; font-size: 1rem; line-height: 1.5; }
+  .welcome .door-button { padding: 0.6rem 1.1rem; font-size: 1rem; }
+}
+@media (max-width: 47.99rem) and (max-aspect-ratio: 1/1) and (max-height: 39.99rem) {
+  .arrival { height: auto; --cy: 82%; --h: 11.5rem; }
+  .stage { position: relative; }
+  .room, .facade, .welcome, .casement { animation: none; }
+}
+@media (max-width: 26rem) { .topbar nav { display: grid; grid-template-columns: auto auto; } }
 
-/* Virtual tour: dark band, poster that loads the Kuula embed on click */
-section.tour { background: var(--seina); color: var(--pellava); }
-.tour .kicker { color: var(--kulta); }
-/* Heading lines up with the left edge of the player below it */
-.tour .chapter { display: block; max-width: none; padding-inline: 0; padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
-.tour .chapter > p { max-width: 38rem; }
-.tour .chapter h2 { margin-bottom: 0.75rem; }
-.tour .chapter > p:last-child { margin: 0; }
-/* As wide as fits (max 1200px) while a 16:9 view still fits the screen height */
-.tour .chapter, .tour-wide { width: min(100% - 2 * var(--pad), 1200px, (100svh - 7rem) * 16 / 9); margin-inline: auto; }
-.tour-wide { padding-bottom: clamp(3.5rem, 8vw, 7rem); }
-.tour-frame { position: relative; aspect-ratio: 4 / 3; background: #000; }
-.tour-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.tour-start img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); transition: filter 0.2s; }
-.tour-start:hover img, .tour-start:focus-visible img { filter: brightness(0.85); }
-.tour-button { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 0.9rem 1.5rem; background: var(--kulta); color: var(--seina); font: 600 1.0625rem var(--sans); white-space: nowrap; }
-.tour-button::before { content: "▶" / ""; margin-right: 0.6em; font-size: 0.8em; }
-.tour-alt { margin: 0.75rem 0 0; text-align: right; font: 0.9375rem var(--sans); }
-.tour-alt a::after { content: " ↗" / ""; }
-.tour a, .tour-link { color: var(--pellava); text-decoration-color: var(--kulta); }
-.tour :focus-visible { outline-color: var(--pellava); }
-.tour-link { display: inline-block; margin-top: 1rem; padding: 0.55rem 1.1rem; border: 1px solid var(--kulta); text-decoration: none; font: 600 1rem var(--sans); }
-.tour-link::before { content: "▶" / ""; margin-right: 0.5em; font-size: 0.75em; color: var(--kulta); }
-.tour-link:hover { background: var(--kulta); color: var(--seina); }
-.tour-link:hover::before { color: var(--seina); }
-@media (min-width: 48rem) { .tour-frame { aspect-ratio: 16 / 9; } }
-
-/* Visit: the green panel, set like an exhibition poster */
-section.visit { background: var(--seina); color: var(--pellava); }
-.visit a:hover { color: var(--kulta); }
-.visit .kicker, .visit .marks dt { color: var(--kulta); }
-.visit h2 { font-size: clamp(3rem, 9vw, 7rem); line-height: 0.95; }
-.date-line { font: 400 clamp(1.75rem, 3.2vw, 2.5rem)/1.25 var(--display); }
-
-#saatio { font-size: clamp(1.75rem, 3vw, 2.5rem); }
-.board { list-style: none; margin: 0; padding: 0; }
-
-
-.site-footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; padding: 2.5rem var(--pad); background: var(--seina); color: var(--pellava); font: 0.875rem/1.6 var(--sans); }
-.site-footer p { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .leaf { transition: none; } }
