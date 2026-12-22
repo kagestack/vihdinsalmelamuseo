@@ -17,3 +17,4 @@ python3 -m http.server 8000   # http://localhost:8000
 - Images: each photo comes in a few widths (`img/<name>-<width>.webp`) for `srcset`. To add more, resize the original to WebP at quality ~72, e.g. with `sharp`.
 - `videot/`: unlisted (noindex) preview of the site with a Videot section, copied from the local `kokeilu-videot` branch. It has its own `index.html` and `style.css` plus `img/video-*` thumbnails; other assets are shared via `../`.
 - `uusi/`: unlisted (noindex) preview of the redesign from the `claude/rusthollin-julkisivu` branch. It has its own `index.html` and `style.css`; other assets are shared via `../`.
+- `uusi/b/`: a more restrained take on `uusi/` (deeper red, Caslon type, muted `img/rasymatto-hillitty.webp` rug), same structure and animations.
