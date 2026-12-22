@@ -48,11 +48,11 @@ a:hover { text-decoration-thickness: 2px; }
 @media (min-width: 60rem) { .boards { background-image: linear-gradient(100deg, transparent 40%, rgb(40 4 8 / 0.3)), url(../../img/seina-2000.webp); } }
 .branches, .visit .boards::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url(../../img/puun-varjo-2.webp) 0 100% / cover no-repeat; }
 
-/* Soft shade on the wall behind the words: darkens it and evens out the battens, but stays off the sunlit window.
-   Opaque enough for body text, with eased stops so that no edge shows */
-.shade, .visit .boards::before { content: ""; position: absolute; --s: 44 11 10; }
-.shade { left: -34vw; bottom: -42svh; width: 100vw; height: 138svh; background: radial-gradient(closest-side, rgb(var(--s) / 0.64), rgb(var(--s) / 0.62) 30%, rgb(var(--s) / 0.53) 50%, rgb(var(--s) / 0.35) 68%, rgb(var(--s) / 0.14) 84%, rgb(var(--s) / 0.04) 94%, transparent); }
-.visit .boards::before { inset: 0; background: linear-gradient(100deg, rgb(var(--s) / 0.5), rgb(var(--s) / 0.42) 60%, rgb(var(--s) / 0.36)); }
+/* A veil of the wall's own red behind the words: it evens out the battens rather than darkening the wall.
+   Kept close to the text, with eased stops so that no edge shows */
+.shade, .visit .boards::before { content: ""; position: absolute; --s: 128 32 22; }
+.shade { left: -9vw; bottom: -9svh; width: 62vw; height: 88svh; background: radial-gradient(closest-side, rgb(var(--s) / 0.74), rgb(var(--s) / 0.7) 45%, rgb(var(--s) / 0.52) 65%, rgb(var(--s) / 0.24) 82%, rgb(var(--s) / 0.07) 93%, transparent); }
+.visit .boards::before { inset: 0; background: rgb(var(--s) / 0.5); }
 
 /* Façade: .room fills the stage behind a wall with a real hole (clip-path) where the window is. The window is modelled
    on the house's own. --ww/--wh is the size of its picture, --wt its top; --cx/--cy is the middle of the lower opening.
@@ -243,7 +243,7 @@ a:hover { text-decoration-thickness: 2px; }
   .stage { min-height: 38rem; }
   .room { object-position: 45% 70%; transform: translateY(13svh) scale(1.3); }
   .topbar nav { font-size: 1rem; }
-  .shade { inset: 0; width: auto; height: auto; background: linear-gradient(rgb(var(--s) / 0.5), rgb(var(--s) / 0.58) 36%, rgb(var(--s) / 0.42) 50%, rgb(var(--s) / 0.17) 66%, rgb(var(--s) / 0.05) 82%, transparent 92%); }
+  .shade { inset: 0; width: auto; height: auto; background: linear-gradient(rgb(var(--s) / 0.45), rgb(var(--s) / 0.68) 16%, rgb(var(--s) / 0.68) 40%, rgb(var(--s) / 0.35) 50%, transparent 62%); }
   .welcome { top: clamp(6.25rem, 15svh, 10rem); bottom: auto; width: auto; right: var(--pad); }
   .welcome h1 { font-size: clamp(1.75rem, min(8.2vw, 4.6svh), 4rem); }
   .hero-visit { margin-block: 0.9rem; }
