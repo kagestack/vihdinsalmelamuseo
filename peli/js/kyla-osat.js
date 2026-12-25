@@ -11,17 +11,26 @@ export const color = h => { let c = col.get(h); if (!c) col.set(h, c = new THREE
 
 /* ---------- unit shapes, scaled into place ---------- */
 export const ubox = la => shape('b' + la, s => s.box(1, 1, 1, 0, 0, 0, la));
+const E = 0.49; // side faces start just behind the surface, so overlapping neighbours never flicker along the seam
 /** Wall piece: outer side +z in the wall's own surface, room side dark boards. */
-export const uwall = la => shape('s' + la, s => s.box(1, 1, 1, 0, 0, 0, la, undefined, { face: { nz: [L.SISA, INNER] } }));
+export const uwall = la => shape('s' + la, s => {
+  const h = 0.5; s.quad([-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h], la); s.quad([h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h], L.SISA, INNER);
+  s.quad([h, -h, E], [h, -h, -E], [h, h, -E], [h, h, E], la); s.quad([-h, -h, -E], [-h, -h, E], [-h, h, E], [-h, h, -E], la);
+  s.quad([-h, h, E], [h, h, E], [h, h, -E], [-h, h, -E], la); s.quad([-h, -h, -E], [h, -h, -E], [h, -h, E], [-h, -h, E], la);
+});
 /** Wedge rising towards +x (dir 1) or -x (dir -1): the top of a gable piece. */
 export const uwedge = (la, dir) => shape('w' + la + dir, s => {
   const a = -0.5, b = 0.5, z = 0.5, hl = dir < 0 ? 1 : 0, hr = dir > 0 ? 1 : 0;
   s.quad([a, 0, z], [b, 0, z], [b, hr, z], [a, hl, z], la);
   s.quad([b, 0, -z], [a, 0, -z], [a, hl, -z], [b, hr, -z], L.SISA, INNER);
-  s.quad([a, hl, z], [b, hr, z], [b, hr, -z], [a, hl, -z], la);
-  if (dir > 0) s.quad([b, 0, z], [b, 0, -z], [b, 1, -z], [b, 1, z], la); else s.quad([a, 0, -z], [a, 0, z], [a, 1, z], [a, 1, -z], la);
+  s.quad([a, hl, E], [b, hr, E], [b, hr, -E], [a, hl, -E], la);
+  if (dir > 0) s.quad([b, 0, E], [b, 0, -E], [b, 1, -E], [b, 1, E], la); else s.quad([a, 0, -E], [a, 0, E], [a, 1, E], [a, 1, -E], la);
 });
-const uroof = (la, c, under) => shape(`k${la}:${c}:${under}`, s => s.box(1, 1, 1, 0, 0, 0, la, rgb(c), { face: { ny: [L.PANEELI, rgb(under)] } }));
+const uroof = (la, c, under) => shape(`k${la}:${c}:${under}`, s => {
+  const h = 0.5, a = rgb(c); s.quad([-h, h, h], [h, h, h], [h, h, -h], [-h, h, -h], la, a); s.quad([-h, -h, -h], [h, -h, -h], [h, -h, h], [-h, -h, h], L.PANEELI, rgb(under));
+  s.quad([-h, -E, h], [h, -E, h], [h, E, h], [-h, E, h], la, a); s.quad([h, -E, -h], [-h, -E, -h], [-h, E, -h], [h, E, -h], la, a);
+  s.quad([h, -E, h], [h, -E, -h], [h, E, -h], [h, E, h], la, a); s.quad([-h, -E, -h], [-h, -E, h], [-h, E, h], [-h, E, -h], la, a);
+});
 const ugutter = shape('kouru', s => {
   const n = 6, r = 0.065; for (let i = 0; i < n; i++) {
     const a = PI + i / n * PI, b = PI + (i + 1) / n * PI, p = (t, x, q) => [x, Math.sin(t) * q, Math.cos(t) * q];

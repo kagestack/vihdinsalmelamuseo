@@ -34,7 +34,7 @@ const addLine = (grid, p, extra) => {
 };
 
 /* ---------- roads ---------- */
-const HALF = { trunk: 4.6, tertiary: 3.4, unclassified: 2.9, residential: 2.6, service: 1.8, unknown: 1.8, track: 1.5, cycleway: 1.4, path: 0.7, footway: 0.9, steps: 0.9, bridleway: 0.8 };
+const HALF = { trunk: 5, tertiary: 3.3, unclassified: 3, residential: 2.5, service: 1.7, unknown: 1.35, track: 1.35, cycleway: 1.4, path: 0.55, footway: 0.55, steps: 0.9, bridleway: 0.55 };
 export const halfWidth = r => HALF[r.c] ?? 1.6;
 export const DRIVEN = new Set(['trunk', 'tertiary', 'unclassified', 'residential', 'service', 'unknown']);
 const roads = new Grid(50);

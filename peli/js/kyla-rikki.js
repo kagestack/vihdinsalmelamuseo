@@ -132,7 +132,7 @@ export class Standing {
     const low = -P.low < 1.35;
     for (const b of P.boxes) {
       solid(P.m.clone().multiply(mat(b.x, (b.y0 + b.y1) / 2, b.z)), b.hx, (b.y1 - b.y0) / 2, b.hz, low ? grp(GR.STATIC, 0xffff & ~GR.CAR) : STAT);
-      if (!low) continue; const pts = []; for (const [y, d] of [[0, 0], [P.low + 0.2, 1.9]]) for (const x of [-1, 1]) for (const z of [-1, 1]) { const v = V(b.x + x * (b.hx + d), y, b.z + z * (b.hz + d)).applyMatrix4(P.m); pts.push(v.x, v.y, v.z); }
+      if (!low) continue; const pts = [], run = Math.min(3.4, -P.low * 3); for (const [y, d] of [[0, 0], [P.low + 0.2, run]]) for (const x of [-1, 1]) for (const z of [-1, 1]) { const v = V(b.x + x * (b.hx + d), y, b.z + z * (b.hz + d)).applyMatrix4(P.m); pts.push(v.x, v.y, v.z); }
       const h = R.ColliderDesc.convexHull(new Float32Array(pts)); if (h) this.fixed.push(W.phys.createCollider(h.setCollisionGroups(grp(GR.STATIC, GR.CAR)).setFriction(0.9)));
     }
     for (const s of P.steps) solid(P.m.clone().multiply(s.m).multiply(mat(s.x, (s.y0 + s.y1) / 2, s.z)), s.hx, (s.y1 - s.y0) / 2, s.hz, grp(GR.STATIC, 0xffff & ~GR.CAR));
