@@ -45,8 +45,9 @@ float lawn=max(cv.a,home); hi=mix(hi,.13*(.5+clump),lawn);
 if(cv.r>.5){ hi=(.1+.16*rnd)*step(rn2,.62)*smoothstep(.25,.6,vn(w*.21)*.7+clump*.4); wide=1.7; lo=vec3(.03,.05,.012); top=mix(vec3(.10,.17,.04),vec3(.15,.20,.06),rnd); }
 if(cv.g>.5){ vec4 inf=textureLod(cInfo,mapUv(w),0.), cr=textureLod(cCrop,mapUv(w),0.); hi=inf.b*(.85+.25*rnd); wide=inf.b>.2?1.75:1.; lo=cr.rgb*vec3(.42,.5,.4); top=cr.rgb*(1.1+.5*rnd);
   float an=.5*atan(inf.g*2.-1.,inf.r*2.-1.), ac=dot(w,vec2(-sin(an),cos(an))), tr=abs(abs(mod(ac+9.,18.)-9.)-.95); if(tr<.3) hi*=.12; }
-if(cv.b>.5){ hi=(1.1+.8*rnd)*(.6+.6*clump); wide=1.9; lo=vec3(.10,.10,.04); top=mix(vec3(.20,.27,.08),vec3(.36,.31,.15),rnd*.7); }
-hi*=smoothstep(cv.b>.5?-.55:.12,cv.b>.5?-.3:.4,dl);
+float reed=max(cv.b,step(-.6,dl)*step(dl,.12)*step(.5,vn(w*.027))); // reeds stand in shallow water too
+if(reed>.5){ hi=(1.1+.8*rnd)*(.6+.6*clump); wide=1.9; lo=vec3(.10,.10,.04); top=mix(vec3(.20,.27,.08),vec3(.36,.31,.15),rnd*.7); }
+hi*=smoothstep(reed>.5?-.6:.12,reed>.5?-.35:.4,dl);
 hi*=smoothstep(.0,.35,off+(clump-.5)*.3); if(w.x>-9.9&&w.x<5.1&&w.y>-4.65&&(w.y<4.65||w.x>-.3&&w.y<8.45)) hi=0.;
 float s=iD.w*FADE; float a=iD.z; mat2 ro=mat2(cos(a),sin(a),-sin(a),cos(a)); float tall=hi*s;
 vec3 transformed=vec3(ro*position.xz*(.6+s)*wide*SPREAD,position.y*tall).xzy; vec3 wp=vec3(w.x,0.,w.y); ${WIND}
@@ -60,7 +61,8 @@ function layer(scene, { count, radius, geometry, fade, spread, seed }) {
     uniforms: { ...uni, hMap: { value: heightMap }, levels: { value: new THREE.Vector4(LAKE, HEAD.levels[3], -545, 805) } },
     vert: [['#include <common>', `#include <common>\nattribute vec4 iD; uniform sampler2D hMap; uniform vec4 levels; uniform float uTime; varying vec3 vG;\n#define R0 ${radius}.\n#define FADE ${fade}\n#define SPREAD ${spread}\n${COVER}`],
       ['#include <beginnormal_vertex>', 'vec3 objectNormal=normal;'], ['#include <begin_vertex>', PLACE]],
-    frag: [['#include <common>', '#include <common>\nvarying vec3 vG;'], ['#include <map_fragment>', 'diffuseColor.rgb=vG;'], ['#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);']] });
+    frag: [['#include <common>', '#include <common>\nvarying vec3 vG;'], ['#include <map_fragment>', 'diffuseColor.rgb=vG;'], ['#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);'],
+      ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=.35; reflectedLight.indirectSpecular*=.4;']] });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.receiveShadow = true; scene.add(mesh); return mesh;
 }
 export function buildGrass(scene, q) {

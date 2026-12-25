@@ -268,8 +268,8 @@ def roads(g, lake):
             near_ = d < 26
             weight[first[i]:first[i + 1]][near_] = 0.02
             k = int(np.argmin(d))
-            floor = (lake + 2.0) if wide else float(G[first[i] + k]) + 0.35
-            eq(4, [first[i] + k], [1], max(floor, float(G[first[i] + k]) + 0.5))
+            floor = (lake + 2.0) if wide else -1e9
+            eq(9, [first[i] + k], [1], max(floor, float(G[first[i] + k]) + 0.9))
     yard = np.hypot(P[:, 0], P[:, 1] - 6)
     for i, r in enumerate(R):
         l, o = lines[i], first[i]
@@ -314,7 +314,7 @@ def streams(g, road_lines):
         h = at(g, l[:, 0], l[:, 1])
         k = np.pad(h, 6, 'edge')
         h = np.convolve(k, np.ones(13) / 13, 'valid')
-        out.append((l, h - (0.75 if s['c'] == 'ditch' else 0.95)))
+        out.append((l, h - (0.75 if s['c'] == 'ditch' else 1.15)))
     return out
 
 

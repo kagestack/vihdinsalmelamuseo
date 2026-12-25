@@ -5,6 +5,7 @@ import { buildGroundMaps, groundMaterial, updateRoadMaps, uni } from './ground.j
 import { terrain, updateTerrain, settleTerrain, updateFields, farHills } from './terrain.js';
 import { buildGrass, updateHeightMap } from './grass.js';
 import { buildBridges } from './bridges.js';
+import { buildWater, hillMaterial } from './water.js';
 import { buildForest, updateForest, updateTrunks } from './forest.js';
 
 // haze: bluish near, the colour of the horizon far away
@@ -15,6 +16,7 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 export async function buildLandscape(scene, renderer, q) {
   scene.fog = new THREE.FogExp2(new THREE.Color(1.38, 1.5, 1.56), 1 / 3600);
   await buildGroundMaps(renderer, q); terrain.material = groundMaterial(); scene.add(terrain.group);
+  const hills = new THREE.Mesh(farHills(), hillMaterial()); hills.frustumCulled = false; scene.add(hills); buildWater(scene);
   buildGrass(scene, q); buildBridges(scene); await buildForest(scene, renderer, q);
 }
 let first = true;

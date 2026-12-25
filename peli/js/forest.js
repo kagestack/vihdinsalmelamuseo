@@ -79,8 +79,8 @@ function boardMaterial(pics, fade) {
         vec4 tx=texture(pic,vec3(vQ,vL)); float cl=clumpy(vQ*vec2(1.,2.)+vL,max(length(dFdx(vQ)),length(dFdy(vQ)))); diffuseColor.a=step(.1+.72*cl,tx.a); vec3 base=tx.rgb/max(tx.a,.02); base*=base; float young=fract(vTone*3.1);
         diffuseColor.rgb=base*mix(vec3(.82,.9,.86),vec3(1.16,1.1,.92),young)*(.68+.64*cl); float low=smoothstep(.0,.75,vA.z), inside=smoothstep(.55,1.,vIn); diffuseColor.rgb*=mix(1.,.42+.58*low,inside);`],
       ['#include <normal_fragment_maps>', `vec4 tn=texture(picN,vec3(vQ,vL)); vec3 nn=tn.xyz/max(tn.a,.02)*2.-1.; nn.x*=vA.y; vec3 fw=vec3(-vR.z,0.,vR.x); normal=normalize((viewMatrix*vec4(vR*nn.x+vec3(0.,nn.y,0.)+fw*nn.z,0.)).xyz);`],
-      ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=mix(1.,smoothstep(.12,.8,vA.z),inside*.85);'],
-      ['#include <opaque_fragment>', 'float bk=pow(max(0.,dot(normalize(-(vec4(geometryPosition,0.)*viewMatrix).xyz),-sunDir)),3.); outgoingLight+=diffuseColor.rgb*vec3(1.1,1.2,.5)*bk*.7*low;\n#include <opaque_fragment>']] });
+      ['#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=mix(1.,smoothstep(.12,.8,vA.z),inside*.85); reflectedLight.directSpecular*=.2; reflectedLight.indirectSpecular*=.35;'],
+      ['#include <opaque_fragment>', 'float bk=pow(max(0.,dot(normalize(-(vec4(geometryPosition,0.)*viewMatrix).xyz),-sunDir)),3.); outgoingLight+=diffuseColor.rgb*vec3(1.1,1.2,.5)*bk*.55*low;\n#include <opaque_fragment>']] });
 }
 
 /* ---------- building it all ---------- */
