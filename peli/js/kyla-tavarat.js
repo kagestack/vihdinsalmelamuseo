@@ -63,7 +63,7 @@ export function kind(name) {
 /** Put the real, breakable thing in the world. */
 export function raise(rec) {
   const k = kind(rec.name), e = prop('kyla:' + rec.name, rec.x, rec.y, rec.z, rec.ry, { rx: rec.rx, rz: rec.rz });
-  const first = k.leaf ? 2 : 1; k.solids.forEach((s, i) => { e.src[first + i].matKey = s.g ? 'kyla' : s.as || 'puu'; });
+  const first = k.leaf ? 2 : 1; const src = e.src || e.T.src; k.solids.forEach((s, i) => { src[first + i].matKey = s.g ? 'kyla' : s.as || 'puu'; });
   e.onBreak = () => { k.o.snap?.(e, rec); rec.cut?.(); };
   return e;
 }

@@ -13,9 +13,9 @@ const GLASS = [0.012, 0.014, 0.016], BLACK = [0.02, 0.02, 0.022];
 function loft(s, st, c) {
   const ring = ([z, y0, y1, w, t]) => { const ym = y0 + (y1 - y0) * 0.6; return [[-w * 0.94, y0, z], [-w, ym, z], [-(t ?? w * 0.95), y1, z], [t ?? w * 0.95, y1, z], [w, ym, z], [w * 0.94, y0, z]]; };
   const uv = [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]];
-  for (let i = 0; i + 1 < st.length; i++) { const a = ring(st[i]), b = ring(st[i + 1]); for (let k = 0; k < 5; k++) s.quad(a[k], b[k], b[k + 1], a[k + 1], L.SILEA, c, uv); }
+  for (let i = 0; i + 1 < st.length; i++) { const a = ring(st[i]), b = ring(st[i + 1]); for (let k = 0; k < 5; k++) s.quad(a[k + 1], b[k + 1], b[k], a[k], L.SILEA, c, uv); }
   const a = ring(st[0]), b = ring(st[st.length - 1]);
-  for (const [r, f] of [[a, 1], [b, -1]]) for (const [i, j, k, l] of [[0, 1, 4, 5], [1, 2, 3, 4]]) f > 0 ? s.quad(r[l], r[k], r[j], r[i], L.SILEA, c, uv) : s.quad(r[i], r[j], r[k], r[l], L.SILEA, c, uv);
+  for (const [r, f] of [[a, 1], [b, -1]]) for (const [i, j, k, l] of [[0, 1, 4, 5], [1, 2, 3, 4]]) f > 0 ? s.quad(r[i], r[l], r[k], r[j], L.SILEA, c, uv) : s.quad(r[l], r[i], r[j], r[k], L.SILEA, c, uv);
 }
 // cabin: windscreen foot, roof front, roof back, rear foot; body length front and back
 const BODY = { sedan: [0.8, 0.1, -0.95, -1.55, 2.15, -2.2], farmari: [0.8, 0.1, -1.85, -2.15, 2.15, -2.25], hatti: [0.75, 0.05, -1.15, -1.75, 1.95, -1.85], paku: [1.45, 0.85, -2.3, -2.35, 2.2, -2.4] };

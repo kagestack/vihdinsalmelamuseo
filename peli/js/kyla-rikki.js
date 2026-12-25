@@ -163,7 +163,7 @@ export class Standing {
     const name = `kylaovi${d.g.key}_${d.c}`, k = `ko${d.g.key}`; void k;
     defProp(name, b => b.geo('kyla', d.c, d.g.key, () => d.g, [d.w / 2, d.h / 2, 0.03], d.w / 2, 0, 0, 0, 0, 0, { br: 'wood' }), { hp: 26, imp: 60, sound: 'wood', fixed: 1, chip: d.c });
     const m = new THREE.Matrix4().multiplyMatrices(this.P.m, d.m), p = V(0, 0, 0).setFromMatrixPosition(m), y0 = new THREE.Euler().setFromRotationMatrix(m, 'YXZ').y, e = prop(name, p.x, p.y, p.z, y0);
-    for (const s of e.src) s.matKey = 'maali'; // splinters of the door come from the common paint
+    for (const s of e.src || e.T.src) s.matKey = 'maali'; // splinters of the door come from the common paint
     e.door = { p, y0, a: 0, t: 0, dir: 1, open0: 0 }; e.vkey = i; doors.push(e); this.props.push(e);
   }
   /** A piece is gone: remember it and look at what it carried. */
