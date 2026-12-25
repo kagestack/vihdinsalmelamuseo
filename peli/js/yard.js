@@ -6,7 +6,7 @@ import { W, R, GR, grp, prop, mat, addChunk, part, voxBox } from './world.js';
 import { box, rng, lathe, cyl, build } from './geo.js';
 import { gardenBushes } from './trees.js';
 import { groundAt, roadAt, ROADS, noise, along, houseNear } from './land.js';
-export { groundAt } from './land.js';
+export { groundAt, waterAt } from './land.js';
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 /** Signed distance to the nearest road edge, the yard's gravel included. */
 export const road = (x, z) => roadAt(x, z).edge;

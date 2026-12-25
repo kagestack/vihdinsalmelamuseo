@@ -16,6 +16,7 @@ const quad = (a, b, c, d, n = 6) => { const P = [], N = [], U = [], I = []; cons
 const WB = [1.27, -1.27], WR = 0.31, WY = -0.02, BELT = 0.36; // body origin sits 0.62 m above the road
 function sideShape() { const s = new THREE.Shape(), y0 = -0.36; s.moveTo(-2.14, -0.16); s.lineTo(-2.12, 0.27); s.lineTo(-1.2, BELT); s.lineTo(0.72, BELT); s.lineTo(1.35, 0.32); s.lineTo(2.1, 0.22); s.lineTo(2.16, -0.05); s.lineTo(2.1, -0.24); s.lineTo(1.27 + 0.37, -0.27); s.absarc(1.27, -0.27, 0.37, 0, PI, false); s.lineTo(1.27 - 0.42, y0); s.lineTo(-1.27 + 0.42, y0); s.lineTo(-1.27 + 0.37, -0.27); s.absarc(-1.27, -0.27, 0.37, 0, PI, false); s.lineTo(-2.08, -0.26); s.closePath(); return s; }
 const shapeBody = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const a = Math.max(0, y - BELT); x *= 1 - 0.27 * a; x *= 1 - 0.05 * Math.pow(Math.max(0, Math.abs(z) - 1.5) / 0.65, 2); x += Math.sign(x) * 0.022 * Math.cos(Math.max(-1, Math.min(1, (y - 0.02) / 0.4)) * PI / 2) * (Math.abs(x) > 0.7 ? 1 : 0); const k = (x / 0.82) ** 2; if (Math.abs(z) > 1.9) z -= Math.sign(z) * 0.07 * k; if (y > 0.9 - 0.62 + 0.4) y -= 0.035 * k; p.setXYZ(i, x, y, z); } return g; };
+const LEAN = new THREE.Quaternion(), EU = new THREE.Euler();
 export class Car {
   constructor(scene, start) { this.g = new THREE.Group(); scene.add(this.g); this.start = start; this.steer = 0; this.cond = 1; this.broken = new Set(); this.dirt = []; this.build(); this.physics(); this.lastHit = -9; this.speed = 0; this.rpm = 900; }
   add(name, geo, mt, dent = false) { const m = new THREE.Mesh(geo, mt); m.castShadow = m.receiveShadow = true; m.name = name; this.g.add(m); if (dent) this.dents.push({ m, o: geo.attributes.position.array.slice() }); return m; }
@@ -52,16 +53,20 @@ export class Car {
   control(c, dt) {
     const v = this.v, b = this.b, q = new THREE.Quaternion().copy(b.rotation()), f = V(0, 0, 1).applyQuaternion(q), l = b.linvel();
     const sp = this.speed = f.x * l.x + f.y * l.y + f.z * l.z, a = Math.abs(sp), under = this.feel(q, dt);
-    // full lock when parking, at speed only as much as the tyres can hold plus a little
-    const lock = Math.min(0.56, (24 * under.grip + 4) / (a * a + 1)), target = (c.left - c.right) * lock;
-    this.steer += (target - this.steer) * Math.min(1, dt * (target ? 5 : 8)); v.setWheelSteering(0, this.steer); v.setWheelSteering(1, this.steer);
+    // full lock when parking, at speed only what the tyres hold; a short tap gives a small correction
+    const lock = Math.min(0.58, (18 * under.grip + 3) / (a * a + 1) + 0.012), target = (!!c.left - !!c.right) * lock;
+    const back = !target || target * this.steer < 0, step = dt * (back ? 0.35 + lock * 5 : 0.1 + lock * 2.4);
+    this.steer += Math.max(-step, Math.min(step, target - this.steer)) || 0; v.setWheelSteering(0, this.steer); v.setWheelSteering(1, this.steer);
+    // the body leans out of bends and dips when braking (looks only)
+    const L = this.lean ||= { r: 0, p: 0, v: sp, turn: 0 }, k = Math.min(1, dt * 6), cap = x => Math.max(-9, Math.min(9, x));
+    L.turn = b.angvel().y; L.r += (cap(L.turn * sp) * 0.006 - L.r) * k; L.p += (cap((L.v - sp) / dt) * 0.0042 - L.p) * k; L.v = sp;
     let eng = 0, br = 0; const pow = this.wet > 0.55 ? 0 : this.cond * under.pull;
-    if (c.fwd) sp < -0.8 ? br = 55 : eng = 5600 * pow * (1 - Math.min(1, a / 38) ** 2);
-    if (c.back) sp > 0.8 ? br = 55 : eng = -5200 * pow * (1 - Math.min(1, a / 11));
+    if (c.fwd) sp < -0.8 ? br = 40 : eng = 5200 * pow * (1 - Math.min(1, a / 40) ** 1.5);
+    if (c.back) sp > 0.8 ? br = 40 : eng = -5200 * pow * (1 - Math.min(1, a / 11));
     if (!c.fwd && !c.back) br = c.on ? 2.2 + under.drag : 30; else br = Math.max(br, under.drag);
     for (let i = 0; i < 4; i++) {
       const g = this.under[i].grip; v.setWheelEngineForce(i, i > 1 ? eng / 2 : 0); v.setWheelBrake(i, c.hand && i > 1 ? 70 : br);
-      v.setWheelFrictionSlip(i, g * (i > 1 ? (c.hand ? 0.75 : 1.75) : 1.9)); v.setWheelSideFrictionStiffness(i, 0.6 + 0.32 * g);
+      v.setWheelFrictionSlip(i, g * (i > 1 ? (c.hand ? 0.8 : 1.6) : 1.45)); v.setWheelSideFrictionStiffness(i, 0.6 + 0.32 * g);
     }
     this.tail.emissiveIntensity = br > 20 && c.on ? 2.4 : 0.12; const gear = sp < -0.5 ? 0 : Math.min(3, Math.floor(a / 6.5)); this.rpm += (900 + (a - Math.max(0, gear) * 6.5 * 0.72) * 420 + (eng ? 500 : 0) - this.rpm) * Math.min(1, dt * 7); this.load = eng ? 1 : 0; v.updateVehicle(dt, undefined, grp(GR.CAR, GR.STATIC), k => { const e = W.ents.get(k.handle); return !e || e.type !== 'chunk'; }); this.plow(dt, sp, l, q, f); }
   /** What is under each wheel: grip, drag, dust, and small bumps from rough ground; water lifts and slows the car. */
@@ -95,9 +100,9 @@ export class Car {
     if (k > 0.45) for (const g of this.glass) { const s = Math.hypot(g.c[0] - a.x, g.c[2] - a.z); if (g.m.visible && s < 1.1 + k * 0.7 && Math.random() < k * 0.6) this.smashGlass(g); } }
   smashGlass(g) { if (!g.m.visible) return; g.m.visible = false; const M0 = new THREE.Matrix4().compose(V().copy(this.b.translation()), new THREE.Quaternion().copy(this.b.rotation()), V(1, 1, 1)).multiply(mat(g.c[0], g.c[1], g.c[2], -g.tilt, g.side ? PI / 2 : 0)); const l = this.b.linvel(); glassShards(M0, g.w, g.h, null, { x: l.x * 1.1, y: 1, z: l.z * 1.1 }, 0.7); sound('glass', this.b.translation(), 0.8); }
   hitBy(at, dir) { this.dent(at, dir, 0.55); const inv = this.g.matrixWorld.clone().invert(), a = at.clone().applyMatrix4(inv); for (const g of this.glass) if (g.m.visible && a.y > BELT && Math.hypot(a.x - g.c[0], (a.y - g.c[1]) * 0.8, a.z - g.c[2]) < 0.62) { this.smashGlass(g); return; } sound('metal', at, 0.9); }
-  sync(alpha) { const t = this.b.translation(), r = this.b.rotation(); this.g.position.set(t.x, t.y, t.z); this.g.quaternion.set(r.x, r.y, r.z, r.w); for (let i = 0; i < 4; i++) { const w = this.wheels[i], L = this.v.wheelSuspensionLength(i) ?? 0.3, c = this.v.wheelChassisConnectionPointCs(i); w.s.position.set(c.x, c.y - L, c.z); w.s.rotation.y = this.v.wheelSteering(i) || 0; w.w.rotation.x = -(this.v.wheelRotation(i) || 0) * -1; } this.sw.rotation.z = -this.steer * 5; }
+  sync(alpha) { const t = this.b.translation(), r = this.b.rotation(); this.g.position.set(t.x, t.y, t.z); const L = this.lean || { r: 0, p: 0 }; this.g.quaternion.set(r.x, r.y, r.z, r.w).multiply(LEAN.setFromEuler(EU.set(L.p, 0, L.r))); for (let i = 0; i < 4; i++) { const w = this.wheels[i], H = this.v.wheelSuspensionLength(i) ?? 0.3, c = this.v.wheelChassisConnectionPointCs(i); w.s.position.set(c.x, c.y - H - c.x * L.r + c.z * L.p, c.z); w.s.rotation.y = this.v.wheelSteering(i) || 0; w.w.rotation.x = -(this.v.wheelRotation(i) || 0) * -1; } this.sw.rotation.z = -this.steer * 5; }
   drawDash() { const c = this.cx, k = Math.abs(this.speed) * 3.6; c.fillStyle = '#0d0d0c'; c.fillRect(0, 0, 512, 128); const dial = (x, v, max, l) => { c.strokeStyle = '#e8dcc0'; c.lineWidth = 3; for (let i = 0; i <= 8; i++) { const a = PI * 0.8 + i / 8 * PI * 1.4; c.beginPath(); c.moveTo(x + Math.cos(a) * 46, 66 + Math.sin(a) * 46); c.lineTo(x + Math.cos(a) * 55, 66 + Math.sin(a) * 55); c.stroke(); } const a = PI * 0.8 + Math.min(1, v / max) * PI * 1.4; c.strokeStyle = '#ff5a2a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, 66); c.lineTo(x + Math.cos(a) * 44, 66 + Math.sin(a) * 44); c.stroke(); c.fillStyle = '#e8dcc0'; c.font = '600 17px sans-serif'; c.textAlign = 'center'; c.fillText(l, x, 112); }; dial(130, k, 160, 'km/h'); dial(382, this.rpm, 7000, 'rpm'); this.ct.needsUpdate = true; }
-  reset(s = this.start) { const q = new THREE.Quaternion().setFromAxisAngle(up, s.a); this.b.setTranslation(s, true); this.b.setRotation(q, true); this.b.setLinvel({ x: 0, y: 0, z: 0 }, true); this.b.setAngvel({ x: 0, y: 0, z: 0 }, true); this.steer = 0; this.v1 = null; }
+  reset(s = this.start) { const q = new THREE.Quaternion().setFromAxisAngle(up, s.a); this.b.setTranslation(s, true); this.b.setRotation(q, true); this.b.setLinvel({ x: 0, y: 0, z: 0 }, true); this.b.setAngvel({ x: 0, y: 0, z: 0 }, true); this.steer = 0; this.v1 = this.lean = null; }
   repair() { this.cond = 1; for (const { m, o } of this.dents) { m.geometry.attributes.position.array.set(o); m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals(); } for (const g of this.glass) g.m.visible = true; }
   upright() { const r = this.b.rotation(); return 1 - 2 * (r.x * r.x + r.z * r.z); }
   flip() { const t = this.b.translation(), f = V(0, 0, 1).applyQuaternion(new THREE.Quaternion().copy(this.b.rotation())); this.reset({ x: t.x, y: t.y + 0.9, z: t.z, a: Math.atan2(f.x, f.z) }); }
