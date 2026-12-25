@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three';
 import { batch } from './core.js';
 import { box, cyl, rng } from './geo.js';
-import { W, R, F, V, ONE, I4, rnd, mat, mul, T, part, show, hide, swapGeo, voxBox, clearVox, restoreVox, bodyMatrix, burst, crowded } from './base.js';
+import { W, R, F, V, ONE, I4, rnd, mat, mul, T, part, show, hide, swapGeo, voxBox, clearVox, bodyMatrix, burst, crowded } from './base.js';
 import { frag, plankBits, glassShards, dropBody } from './debris.js';
 import { fx } from './fx.js';
 
@@ -89,7 +89,7 @@ function toughness(p, t) {
   if (p.hp) return p.hp;
   if (p.br !== 'wood') return p.br === 'glass' || Array.isArray(p.br) ? 0.12 : p.br === 'metal' ? 1e9 : 0.8;
   const s = [...p.half].sort((a, b) => a - b), area = s[0] * s[1] * 4e4;
-  return Math.min(2.6, 0.35 + area / 60) * (t.o.tough || 1);
+  return Math.min(1.6, 0.25 + area / 110) * (t.o.tough || 1);
 }
 
 /* ---------- a thing in the world ---------- */
@@ -148,7 +148,7 @@ export function resetProps() {
     if (pristine(e)) { if (!e.fixed) drawProp(e, m5.compose(v.set(e.home.x, e.home.y, e.home.z), e.home.q, ONE)); continue; }
     removeProp(e);
     e.whole.forEach((p, i) => { const k = e.T.skins[i]; if (p.key !== k.key || e.dents) { p.key = k.key; p.geo = p.b.geo(k.key, k.make); } });
-    restoreVox(e, e.o.vox?.[6]);
+    e.voxGone = null;
     spawnProp(e);
   }
 }

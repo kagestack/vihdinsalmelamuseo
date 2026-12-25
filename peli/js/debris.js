@@ -71,6 +71,7 @@ export function thaw(p, r = 1.2) {
       if (a.y < p.y - 0.4 || Math.hypot(a.x - p.x, a.z - p.z) > r) return true;
       if (W.dyn.size > W.maxFrags) return true;
       addBody(e, a, e.at.r); e.frozen = false; e.born = W.time;
+      if (!W.frags.includes(e)) W.frags.push(e);
       return false;
     }));
   }
@@ -80,8 +81,8 @@ let turn = 0;
 export function trimFrags() {
   const L = W.frags, n = L.length;
   if (!n) return;
-  const over = W.dyn.size - W.maxFrags, busy = W.dyn.size > W.maxFrags * 0.35;
-  let quota = over > 0 ? Math.min(40, over) : 0;
+  const over = W.dyn.size - W.maxFrags * 0.72, busy = W.dyn.size > W.maxFrags * 0.35;
+  let quota = over > 0 ? Math.min(60, over) : 0;
   for (let k = Math.min(n, 60 + (n >> 3)); k > 0; k--) {
     turn = (turn + 1) % n;
     const e = L[turn];

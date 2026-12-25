@@ -3,7 +3,7 @@
 // stick (window and door joinery, held through its neighbours), unit (bricks), tile (roof tiles, plaster).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three';
-import { W, R, F, V, ONE, I4, rnd, mat, mul, part, show, hide, clearVox, restoreVox, burst, crowded } from './base.js';
+import { W, R, F, V, ONE, I4, rnd, mat, mul, part, show, hide, clearVox, burst, crowded } from './base.js';
 import { frag, removeEnt, plankBits, thaw } from './debris.js';
 import { spikes, bruise, notch, place, plainMat, box } from './strips.js';
 import { fx } from './fx.js';
@@ -229,7 +229,7 @@ const faces = (k, t) => (l, w) => [part(plainMat(k.mat), `kasvo${l}_${w}`, () =>
 /** Everything still left of a piece turns into loose bits. */
 function shatter(c, m, vel, o) {
   const segs = c.open || c.strips.map(s => ({ s, a: -s.l / 2, b: s.l / 2 }));
-  const max = o.lite ? 4 : 18, step = Math.max(1, segs.length / max);
+  const max = o.lite ? 3 : 12, step = Math.max(1, segs.length / max);
   for (let i = rnd() * step; i < segs.length; i += step) { const g = segs[Math.floor(i)]; stripBits(g.s, g.a, g.b, m, vel, o); }
 }
 
@@ -461,7 +461,7 @@ export function resetChunks() {
     if (c.open) { dropCols(c); hideOpen(c); }
     c.alive = true;
     if (!c.col) c.mk();
-    restoreVox(c, c.pal);
+    c.voxGone = null;
     for (const p of c.parts) show(p, c.m);
   }
 }

@@ -67,20 +67,17 @@ export function addVox(list, p) {
   return list;
 }
 const cleared = [];
+let whole = null;
 /** Empty some of the voxels of a piece (all of them by default). */
 export function clearVox(ent, list = ent.vox) {
   if (!ent.vox) return;
+  whole ??= { vox: W.vox.slice(), count: W.voxCount.slice() }; // nothing has broken before this
   ent.voxGone = ent.voxGone || new Set();
   for (const i of list) {
     if (ent.voxGone.has(i)) continue;
     ent.voxGone.add(i);
     if (--W.voxCount[i] === 0) { W.vox[i] = 0; cleared.push(i); W.dirty = true; }
   }
-}
-export function restoreVox(ent, p) {
-  if (!ent.voxGone) return;
-  for (const i of ent.voxGone) { W.voxCount[i]++; W.vox[i] = p; }
-  ent.voxGone = null;
 }
 export function flushVox() {
   if (!W.dirty || !gi.worker || W.time - (W.giAt || -9) <= 0.5) return;
@@ -89,6 +86,7 @@ export function flushVox() {
 }
 export function resetVox() {
   cleared.length = 0; W.dirty = false;
+  if (whole) { W.vox.set(whole.vox); W.voxCount.set(whole.count); }
   gi.worker?.postMessage({ occ: W.vox.slice() });
 }
 
@@ -128,4 +126,5 @@ export function burst(p, vel, o = {}) {
   }
   return k;
 }
-export const crowded = (k = 0.75) => W.dyn.size > W.maxFrags * k;
+/** Share of the debris limit in use; new pieces get fewer and simpler from here on. */
+export const crowded = (k = 0.75) => W.dyn.size > W.maxFrags * 0.72 * k;
