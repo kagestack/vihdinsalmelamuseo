@@ -54,7 +54,7 @@ export class Car {
     const v = this.v, b = this.b, q = new THREE.Quaternion().copy(b.rotation()), f = V(0, 0, 1).applyQuaternion(q), l = b.linvel();
     const sp = this.speed = f.x * l.x + f.y * l.y + f.z * l.z, a = Math.abs(sp), under = this.feel(q, dt);
     // full lock when parking, at speed only what the tyres hold; a short tap gives a small correction
-    const lock = Math.min(0.58, (18 * under.grip + 3) / (a * a + 1) + 0.012), target = (!!c.left - !!c.right) * lock;
+    const lock = Math.min(0.58, (18 * under.grip + 3) / (a * a + 1) + 0.012), target = ((+c.left || 0) - (+c.right || 0)) * lock;
     const back = !target || target * this.steer < 0, step = dt * (back ? 0.35 + lock * 5 : 0.1 + lock * 2.4);
     this.steer += Math.max(-step, Math.min(step, target - this.steer)) || 0; v.setWheelSteering(0, this.steer); v.setWheelSteering(1, this.steer);
     // the body leans out of bends and dips when braking (looks only)

@@ -1,3 +1,10 @@
+Map data (data/kartta.json, data/maa.bin)
+  Roads, water, land use, buildings: (c) OpenStreetMap contributors and Overture Maps Foundation,
+  Open Database License 1.0, https://opendatacommons.org/licenses/odbl/1-0/ , https://www.openstreetmap.org/copyright
+  Heights: Terrain Tiles on AWS, https://github.com/tilezen/joerd/blob/master/docs/attribution.md ;
+  for this area ArcticDEM. DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National
+  Science Foundation awards 1043681, 1559691, and 1542736. Polar Geospatial Center.
+
 three.js 0.188.0
 The MIT License
 

@@ -1,0 +1,5 @@
+module.exports=async({p,shot,ev})=>{const S=(n,x)=>shot(n,`(()=>{const g=__game;g.renderer.info.reset();${x};g.compose();return [g.renderer.info.render.calls,(g.renderer.info.render.triangles/1e6).toFixed(1)+'M',g.W.broken,+g.car.speed.toFixed(1)]})()`);
+await S('i1','for(let i=0;i<24;i++)g.tick(1/60);g.frame(.016);g.renderer.info.reset()');
+await S('i2',"g.inp.fwd=true;for(let i=0;i<200;i++){g.tick(1/60);if(i%25==0)g.frame(1/20)}g.inp.fwd=false;g.renderer.info.reset()");
+await S('i3',"g.car.reset({x:2.2,y:1,z:19,a:Math.PI});for(let i=0;i<40;i++){g.tick(1/60);if(i%10==0)g.frame(1/20)}g.renderer.info.reset()");
+console.log('wall',JSON.stringify(await ev(`(()=>{const g=__game;g.car.reset({x:-3.5,y:.62,z:22,a:Math.PI});for(let i=0;i<20;i++)g.tick(1/60);g.car.b.setLinvel({x:0,y:0,z:-13},true);g.inp.fwd=true;let mx=0;for(let i=0;i<130;i++){const t=performance.now();g.tick(1/60);mx=Math.max(mx,performance.now()-t)}g.inp.fwd=false;const b=g.W.broken,z=g.car.b.translation().z;g.rebuild();return {broken:b,z:+z.toFixed(1),worstMs:+mx.toFixed(1),afterRebuild:g.W.broken}})()`)));};

@@ -1,0 +1,3 @@
+module.exports=async({p,shot,ev})=>{const S=(n,x)=>shot(n,`(()=>{const g=__game;${x};g.compose();return {dead:g.W.chunks.filter(c=>!c.alive).length,loose:g.loose,props:g.W.props.length}})()`);
+await S('b1','g.frame(.016);g.view(-7,2.6,16,-2.5,1.8,2);g.renderer.toneMappingExposure=.6');await S('b2','g.view(-1.6,2.05,2.9,-7,1.3,-1,75);g.renderer.toneMappingExposure=2');
+console.log(await ev(`(()=>{const g=__game;g.car.reset({x:-3.5,y:.62,z:22,a:Math.PI});g.car.b.setLinvel({x:0,y:0,z:-13},true);g.inp.fwd=true;for(let i=0;i<130;i++)g.tick(1/60);const b=g.W.broken;g.rebuild();return [b,g.W.broken]})()`));};

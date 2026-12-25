@@ -52,3 +52,4 @@ label input:focus-visible + span { outline: 3px solid var(--sini); }
 #vihje { position: fixed; left: 0; right: 0; top: 12vh; text-align: center; font: 400 24px/1.3 "Young Serif", serif; opacity: 0; transition: opacity .35s; }
 #vihje.on { opacity: 1; }
 @media (max-height: 700px) { .kortti { padding: 22px 28px 18px; } h1 { font-size: 34px; } dl { margin: 14px 0; } }
+.lahde { margin: .9rem 0 0; font-size: .72rem; line-height: 1.4; opacity: .75; } .lahde a { color: inherit; }
