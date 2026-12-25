@@ -6,6 +6,8 @@ import { W, R, GR, grp, breakChunk, breakPane, breakProp, hit, glassShards, rele
 import { box, lathe, cyl, build } from './geo.js';
 import { signGeo, SIGN } from './props.js';
 import { fx, sound } from './fx.js';
+import { waterAt } from './land.js';
+import { surfaceKind, SURFACES } from './surface.js';
 const PI = Math.PI, T = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(mat(x, y, z, rx, ry, rz)), V = (x, y, z) => new THREE.Vector3(x, y, z), up = V(0, 1, 0);
 const ext = (pts, d, bevel = 0.012, holes) => { const s = pts instanceof THREE.Shape ? pts : new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 18, bevelOffset: -bevel }); g.translate(0, 0, -d / 2); g.setIndex([...Array(g.attributes.position.count).keys()]); g.clearGroups(); return g; };
 // flat grid in x/z with thickness, so the metal can bend
@@ -47,9 +49,39 @@ export class Car {
   physics() { const s = this.start, q = new THREE.Quaternion().setFromAxisAngle(up, s.a); const b = this.b = W.phys.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(s.x, s.y, s.z).setRotation(q).setCanSleep(false).setLinearDamping(0.05).setAngularDamping(0.6).setCcdEnabled(true)); b.userData = this.ent = { type: 'car', body: b, alive: true }; const G0 = grp(GR.CAR, 0xffff & ~GR.PLAYER); const add = (hx, hy, hz, y, z, m) => { const c = W.phys.createCollider(R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(0, y, z).setMass(m).setFriction(0.25).setRestitution(0.05).setCollisionGroups(G0), b); W.ents.set(c.handle, this.ent); return c; }; add(0.82, 0.24, 2.16, 0.07, 0, 300); add(0.7, 0.24, 0.8, 0.58, -0.28, 60); add(0.6, 0.06, 1.5, -0.26, 0, 740); // player still collides through a separate shape
     this.pc = W.phys.createCollider(R.ColliderDesc.cuboid(0.84, 0.72, 2.2).setTranslation(0, 0.13, 0).setDensity(0).setCollisionGroups(grp(GR.CAR, GR.PLAYER)), b); W.ents.set(this.pc.handle, this.ent);
     const v = this.v = W.phys.createVehicleController(b); v.indexUpAxis = 1; v.setIndexForwardAxis = 2; for (const z of WB) for (const x of [-0.7, 0.7]) v.addWheel({ x, y: -0.02, z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, 0.3, WR); for (let i = 0; i < 4; i++) { v.setWheelSuspensionStiffness(i, 30); v.setWheelSuspensionCompression(i, 2.4); v.setWheelSuspensionRelaxation(i, 3.2); v.setWheelMaxSuspensionTravel(i, 0.17); v.setWheelFrictionSlip(i, i < 2 ? 1.9 : 1.75); v.setWheelSideFrictionStiffness(i, 0.92); v.setWheelMaxSuspensionForce(i, 22000); } }
-  control(c, dt) { const v = this.v, b = this.b, q = new THREE.Quaternion().copy(b.rotation()), f = V(0, 0, 1).applyQuaternion(q), l = b.linvel(); const sp = this.speed = f.x * l.x + f.y * l.y + f.z * l.z, a = Math.abs(sp); const target = (c.left - c.right) * (0.56 / (1 + a * 0.075)); this.steer += (target - this.steer) * Math.min(1, dt * (target ? 5 : 8)); v.setWheelSteering(0, this.steer); v.setWheelSteering(1, this.steer);
-    let eng = 0, br = 0; const pow = this.cond; if (c.fwd) sp < -0.8 ? br = 55 : eng = 5600 * pow * (1 - Math.min(1, a / 27) ** 2) ; if (c.back) sp > 0.8 ? br = 55 : eng = -5200 * pow * (1 - Math.min(1, a / 11)); if (!c.fwd && !c.back) br = c.on ? 2.2 : 30; for (let i = 0; i < 4; i++) { v.setWheelEngineForce(i, i > 1 ? eng / 2 : 0); v.setWheelBrake(i, c.hand && i > 1 ? 70 : br); v.setWheelFrictionSlip(i, i > 1 ? (c.hand ? 0.75 : 1.75) : 1.9); }
+  control(c, dt) {
+    const v = this.v, b = this.b, q = new THREE.Quaternion().copy(b.rotation()), f = V(0, 0, 1).applyQuaternion(q), l = b.linvel();
+    const sp = this.speed = f.x * l.x + f.y * l.y + f.z * l.z, a = Math.abs(sp), under = this.feel(q, dt);
+    // full lock when parking, at speed only as much as the tyres can hold plus a little
+    const lock = Math.min(0.56, (24 * under.grip + 4) / (a * a + 1)), target = (c.left - c.right) * lock;
+    this.steer += (target - this.steer) * Math.min(1, dt * (target ? 5 : 8)); v.setWheelSteering(0, this.steer); v.setWheelSteering(1, this.steer);
+    let eng = 0, br = 0; const pow = this.wet > 0.55 ? 0 : this.cond * under.pull;
+    if (c.fwd) sp < -0.8 ? br = 55 : eng = 5600 * pow * (1 - Math.min(1, a / 38) ** 2);
+    if (c.back) sp > 0.8 ? br = 55 : eng = -5200 * pow * (1 - Math.min(1, a / 11));
+    if (!c.fwd && !c.back) br = c.on ? 2.2 + under.drag : 30; else br = Math.max(br, under.drag);
+    for (let i = 0; i < 4; i++) {
+      const g = this.under[i].grip; v.setWheelEngineForce(i, i > 1 ? eng / 2 : 0); v.setWheelBrake(i, c.hand && i > 1 ? 70 : br);
+      v.setWheelFrictionSlip(i, g * (i > 1 ? (c.hand ? 0.75 : 1.75) : 1.9)); v.setWheelSideFrictionStiffness(i, 0.6 + 0.32 * g);
+    }
     this.tail.emissiveIntensity = br > 20 && c.on ? 2.4 : 0.12; const gear = sp < -0.5 ? 0 : Math.min(3, Math.floor(a / 6.5)); this.rpm += (900 + (a - Math.max(0, gear) * 6.5 * 0.72) * 420 + (eng ? 500 : 0) - this.rpm) * Math.min(1, dt * 7); this.load = eng ? 1 : 0; v.updateVehicle(dt, undefined, grp(GR.CAR, GR.STATIC), k => { const e = W.ents.get(k.handle); return !e || e.type !== 'chunk'; }); this.plow(dt, sp, l, q, f); }
+  /** What is under each wheel: grip, drag, dust, and small bumps from rough ground; water lifts and slows the car. */
+  feel(q, dt) {
+    const b = this.b, t = b.translation(), a = Math.abs(this.speed), sum = { grip: 0, pull: 0, drag: 0 }; this.under ||= []; let loudest = null;
+    for (let i = 0; i < 4; i++) {
+      const p = V(i % 2 ? 0.7 : -0.7, -0.33, WB[i >> 1]).applyQuaternion(q), x = t.x + p.x, z = t.z + p.z, s = this.under[i] = SURFACES[surfaceKind(x, z)], on = this.v.wheelIsInContact(i);
+      sum.grip += s.grip / 4; sum.pull += s.pull / 4; sum.drag += s.drag / 4; if (!on) continue; if (!loudest || s.rough > loudest.rough) loudest = s;
+      if (s.rough && a > 2) { const k = (Math.random() - 0.5) * s.rough * Math.min(a, 16) * 2.4; b.applyImpulseAtPoint({ x: 0, y: k, z: 0 }, { x, y: t.y + p.y, z }, true); }
+      if (s.dust && a > 5 && i > 1 && Math.random() < dt * a * s.dust) fx.dust(V(x, t.y + p.y + 0.1, z), s.color, 1, 0.35 + a * 0.03);
+    }
+    this.surface = loudest; const level = waterAt(t.x, t.z); this.wet = level > -1e8 ? Math.max(0, level - t.y + 0.35) : 0;
+    if (this.wet > 0) { // floats for a moment, then fills and sinks
+      const l = b.linvel(), w = b.angvel(), m = b.mass(), deep = Math.min(1, this.wet / 0.9); this.full = Math.min(1, (this.full || 0) + dt * 0.11 * deep);
+      if (deep > 0.3 && a > 4 && Math.random() < 0.6) fx.dust(V(t.x, level + 0.1, t.z).addScaledVector(V(l.x, 0, l.z), 0.1), 0xdfe8ea, 3, 0.9);
+      const k = Math.min(1, dt * (0.5 + 2.4 * deep)); b.setLinvel({ x: l.x * (1 - k), y: l.y * (1 - k * 0.9), z: l.z * (1 - k) }, true); b.setAngvel({ x: w.x * (1 - k), y: w.y * (1 - k), z: w.z * (1 - k) }, true);
+      const nose = V(0, 0, 0.8).applyQuaternion(q); b.applyImpulseAtPoint({ x: 0, y: m * 9.81 * dt * deep * (1.12 - 0.5 * this.full), z: 0 }, { x: t.x - nose.x * 0.35, y: t.y + 0.3, z: t.z - nose.z * 0.35 }, true);
+    } else this.full = 0;
+    return sum;
+  }
   /** Clear what the car is about to go through. */
   plow(dt, sp, l, q, f) { const vel = Math.hypot(l.x, l.z); this.v0 = this.v1 || { x: l.x, y: l.y, z: l.z }; if (vel < 2.2) { this.v1 = { x: l.x, y: l.y, z: l.z }; return; } const b = this.b, t = b.translation(), look = Math.min(0.5, vel * dt * 1.6 + 0.05), d = V(l.x, 0, l.z).normalize(), hits = []; for (const [h, y, z] of [[[0.84, 0.3, 2.2], 0.1, 0], [[0.72, 0.28, 0.85], 0.6, -0.28]]) { const c = V(0, y, z).applyQuaternion(q).add(V(t.x, t.y, t.z)).addScaledVector(d, look); W.phys.intersectionsWithShape(c, q, new R.Cuboid(...h), k => { const e = W.ents.get(k.handle); if (e && e.type !== 'car' && !hits.includes(e)) hits.push(e); return true; }, undefined, grp(GR.CAR, 0xffff & ~GR.PLAYER)); }
     let loss = 0, big = 0, at = null; const vv = { x: l.x * 0.75, y: 0.8, z: l.z * 0.75 }, nose = V(0, 0, sp > 0 ? 2.1 : -2.1).applyQuaternion(q).add(V(t.x, t.y, t.z)); for (const e of hits) { if (!e.alive) continue; const cen = e.center || e.body.translation(); const ahead = (cen.x - t.x) * d.x + (cen.z - t.z) * d.z; if (ahead < 0.2 && e.type !== 'pane') continue;
@@ -67,5 +99,6 @@ export class Car {
   drawDash() { const c = this.cx, k = Math.abs(this.speed) * 3.6; c.fillStyle = '#0d0d0c'; c.fillRect(0, 0, 512, 128); const dial = (x, v, max, l) => { c.strokeStyle = '#e8dcc0'; c.lineWidth = 3; for (let i = 0; i <= 8; i++) { const a = PI * 0.8 + i / 8 * PI * 1.4; c.beginPath(); c.moveTo(x + Math.cos(a) * 46, 66 + Math.sin(a) * 46); c.lineTo(x + Math.cos(a) * 55, 66 + Math.sin(a) * 55); c.stroke(); } const a = PI * 0.8 + Math.min(1, v / max) * PI * 1.4; c.strokeStyle = '#ff5a2a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, 66); c.lineTo(x + Math.cos(a) * 44, 66 + Math.sin(a) * 44); c.stroke(); c.fillStyle = '#e8dcc0'; c.font = '600 17px sans-serif'; c.textAlign = 'center'; c.fillText(l, x, 112); }; dial(130, k, 160, 'km/h'); dial(382, this.rpm, 7000, 'rpm'); this.ct.needsUpdate = true; }
   reset(s = this.start) { const q = new THREE.Quaternion().setFromAxisAngle(up, s.a); this.b.setTranslation(s, true); this.b.setRotation(q, true); this.b.setLinvel({ x: 0, y: 0, z: 0 }, true); this.b.setAngvel({ x: 0, y: 0, z: 0 }, true); this.steer = 0; this.v1 = null; }
   repair() { this.cond = 1; for (const { m, o } of this.dents) { m.geometry.attributes.position.array.set(o); m.geometry.attributes.position.needsUpdate = true; m.geometry.computeVertexNormals(); } for (const g of this.glass) g.m.visible = true; }
+  upright() { const r = this.b.rotation(); return 1 - 2 * (r.x * r.x + r.z * r.z); }
   flip() { const t = this.b.translation(), f = V(0, 0, 1).applyQuaternion(new THREE.Quaternion().copy(this.b.rotation())); this.reset({ x: t.x, y: t.y + 0.9, z: t.z, a: Math.atan2(f.x, f.z) }); }
 }
