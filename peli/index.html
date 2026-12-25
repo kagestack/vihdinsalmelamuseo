@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Älä koske esineisiin – Salmelan kotimuseo 3D</title>
+<meta name="description" content="Aja kotimuseon pihaan, kävele sisään ja riko kaikki. Oikeassa museossa ei saa koskea.">
+<link rel="icon" href="../img/logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.js","rapier":"./vendor/rapier.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<canvas id="peli" tabindex="-1" aria-label="Pelinäkymä"></canvas>
+<div id="hud" aria-hidden="true">
+  <i class="piste"></i>
+  <p id="kohde"></p>
+  <p id="laskuri">Rikottu <b>0</b></p>
+  <p id="napit"><span class="jalan"><b>1</b> leka <b>2</b> kirves <b>E</b> ovi / auto</span><span class="auto"><b>C</b> kamera <b>Väli</b> käsijarru <b>F</b> käännä <b>E</b> ulos</span> <b>R</b> kokoa museo</p>
+</div>
+<p id="vihje" role="status"></p>
+<main id="valikko">
+  <div class="kortti">
+    <p class="alku">Salmelan Rustholli, 3D</p>
+    <h1>Älä koske esineisiin</h1>
+    <p>Aja pihaan, kävele sisään ja riko mitä haluat. Yhdellä napilla kaikki on taas ehjää. Oikeassa kotimuseossa katsellaan vain.</p>
+    <dl>
+      <div><dt>W A S D</dt><dd>aja ja kävele</dd></div>
+      <div><dt>E</dt><dd>autoon, ulos ja ovet</dd></div>
+      <div><dt>Vasen nappi</dt><dd>lyö tai heitä</dd></div>
+      <div><dt>Oikea nappi</dt><dd>poimi tai laske</dd></div>
+      <div><dt>Vaihto, väli</dt><dd>juokse, hyppää</dd></div>
+      <div><dt>R</dt><dd>kokoa museo</dd></div>
+    </dl>
+    <div class="rivi"><button id="aloita" disabled>Aja museolle</button><button id="kokoa">Kokoa museo</button></div>
+    <p id="lataus"><i></i><span>Ladataan</span></p>
+    <p id="virhe" role="alert" hidden></p>
+    <fieldset><legend>Kuvanlaatu</legend><label><input type="radio" name="laatu" value="0"><span>Kevyt</span></label><label><input type="radio" name="laatu" value="1"><span>Hyvä</span></label><label><input type="radio" name="laatu" value="2"><span>Paras</span></label></fieldset>
+    <p class="puhelin">Peli tarvitsee tietokoneen, näppäimistön ja hiiren.</p>
+  </div>
+</main>
+</body>
+</html>

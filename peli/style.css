@@ -1,0 +1,54 @@
+@font-face { font-family: "Young Serif"; src: url(../fonts/young-serif.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Albert Sans"; src: url(../fonts/albert-sans.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+:root { --puna: #8f2f20; --tumma: #2a130d; --paperi: #f7f1e3; --sini: #22405c; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #b9cdd6; font: 400 17px/1.5 "Albert Sans", system-ui, sans-serif; color: var(--tumma); }
+#peli { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+[hidden] { display: none !important; }
+
+#valikko { position: fixed; inset: 0; display: grid; align-items: center; padding: 24px clamp(20px, 7vw, 110px); overflow: auto; }
+.kortti { width: min(480px, 100%); background: var(--paperi); padding: 34px 36px 26px; border-radius: 4px; box-shadow: 0 24px 60px rgb(30 12 6 / .35); }
+.alku { font-weight: 600; font-size: 15px; color: var(--puna); }
+h1 { font: 400 44px/1.06 "Young Serif", Georgia, serif; letter-spacing: -.01em; margin: 6px 0 14px; text-wrap: balance; }
+dl { margin: 20px 0 22px; display: grid; gap: 6px; font-size: 15.5px; }
+dl div { display: grid; grid-template-columns: 136px 1fr; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+.rivi { display: flex; gap: 10px; flex-wrap: wrap; }
+button { font: 600 17px/1 "Albert Sans", sans-serif; padding: 15px 24px; border-radius: 3px; border: 2px solid var(--puna); background: var(--puna); color: #fff; cursor: pointer; }
+button:hover { background: #a63a28; }
+button:disabled { opacity: .45; cursor: default; }
+#kokoa { display: none; background: none; color: var(--puna); }
+#kokoa:hover { background: rgb(143 47 32 / .1); }
+.aloitettu #kokoa { display: block; }
+:focus-visible { outline: 3px solid var(--sini); outline-offset: 2px; }
+#lataus { margin-top: 16px; font-size: 14.5px; position: relative; padding-top: 10px; }
+#lataus i { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--puna); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.valmis #lataus { display: none; }
+#virhe { margin-top: 16px; font-weight: 600; color: var(--puna); }
+fieldset { border: 0; padding: 0; margin-top: 20px; display: flex; align-items: center; gap: 6px; font-size: 14.5px; }
+legend { float: left; margin-right: 10px; }
+label { cursor: pointer; }
+label input { position: absolute; opacity: 0; }
+label span { display: block; padding: 5px 11px; border-radius: 3px; }
+label:hover span { background: rgb(42 19 13 / .07); }
+label input:checked + span { background: var(--tumma); color: var(--paperi); }
+label input:focus-visible + span { outline: 3px solid var(--sini); }
+.puhelin { display: none; margin-top: 14px; font-weight: 600; }
+@media (hover: none) and (pointer: coarse) { .puhelin { display: block; } }
+
+#hud, #vihje { display: none; pointer-events: none; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .75), 0 0 14px rgb(0 0 0 / .45); }
+.pelissa #valikko { display: none; }
+.pelissa #hud, .pelissa #vihje { display: block; }
+#hud { position: fixed; inset: 0; }
+.piste { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .45); }
+[data-tila=auto] .piste, [data-tila=auto] #kohde { display: none; }
+#kohde { position: absolute; left: 0; right: 0; top: calc(50% + 30px); text-align: center; font-weight: 600; font-size: 15.5px; }
+#laskuri { position: absolute; left: 26px; bottom: 20px; font-size: 16px; }
+#laskuri b { font: 400 30px/1 "Young Serif", serif; margin-left: 6px; font-variant-numeric: tabular-nums; }
+#napit { position: absolute; right: 26px; bottom: 22px; font-size: 14.5px; }
+#napit b { margin-left: 14px; }
+[data-tila=auto] #napit .jalan, [data-tila=jalan] #napit .auto { display: none; }
+#vihje { position: fixed; left: 0; right: 0; top: 12vh; text-align: center; font: 400 24px/1.3 "Young Serif", serif; opacity: 0; transition: opacity .35s; }
+#vihje.on { opacity: 1; }
+@media (max-height: 700px) { .kortti { padding: 22px 28px 18px; } h1 { font-size: 34px; } dl { margin: 14px 0; } }
