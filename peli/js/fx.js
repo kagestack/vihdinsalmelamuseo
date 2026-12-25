@@ -24,6 +24,7 @@ let voices = 0, vt = 0;
 export function sound(kind, p, vol = 1) { if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (t - vt > 0.08) { voices = 0; vt = t; } if (++voices > 6) return; const o = out(p, vol), r = 0.85 + rnd() * 0.35;
   if (kind === 'wood') { tone(o, t, 0.13, 170 * r, 62, 0.8); burst(o, t, 0.09, 'bandpass', 1500 * r, 500, 1.2, 1.1); for (let i = 0; i < 6; i++) burst(o, t + 0.015 + rnd() * 0.17, 0.02 + rnd() * 0.05, 'bandpass', (900 + rnd() * 2600) * r, 700, 3 + rnd() * 5, 0.75 * rnd() + 0.2); }
   else if (kind === 'thud') { tone(o, t, 0.16, 125 * r, 48, 0.9); burst(o, t, 0.06, 'lowpass', 1300 * r, 200, 0.7, 0.7); }
+  else if (kind === 'chop') { tone(o, t, 0.09, 230 * r, 90, 0.7); burst(o, t, 0.05, 'bandpass', 2100 * r, 800, 1.6, 0.9); }
   else if (kind === 'glass') { burst(o, t, 0.12, 'highpass', 3200, 5200, 0.8, 0.75); for (let i = 0; i < 13; i++) { const f = 2300 + rnd() * 6200; tone(o, t + rnd() * 0.34 * (i / 6), 0.05 + rnd() * 0.22, f, f * 0.985, 0.12 * rnd() + 0.04); } }
   else if (kind === 'ceramic') { burst(o, t, 0.07, 'bandpass', 2600 * r, 1500, 1.4, 0.9); for (let i = 0; i < 8; i++) { const f = 1100 + rnd() * 3200; tone(o, t + rnd() * 0.17, 0.03 + rnd() * 0.08, f, f * 0.96, 0.16, 'triangle'); } }
   else if (kind === 'metal') { for (const [m, a, d] of [[1, 0.3, 0.7], [2.32, 0.2, 0.5], [3.87, 0.14, 0.35], [5.6, 0.08, 0.22]]) { const f = 310 * r * m; tone(o, t, d, f, f * 0.995, a); } burst(o, t, 0.03, 'highpass', 2500, 2500, 1, 0.5); }
