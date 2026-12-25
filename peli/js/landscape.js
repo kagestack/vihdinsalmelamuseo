@@ -5,6 +5,7 @@ import { buildGroundMaps, groundMaterial, updateRoadMaps, uni } from './ground.j
 import { terrain, updateTerrain, settleTerrain, updateFields, farHills } from './terrain.js';
 import { buildGrass, updateHeightMap } from './grass.js';
 import { buildBridges } from './bridges.js';
+import { buildForest, updateForest, updateTrunks } from './forest.js';
 
 // haze: bluish near, the colour of the horizon far away
 THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
@@ -14,20 +15,20 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 export async function buildLandscape(scene, renderer, q) {
   scene.fog = new THREE.FogExp2(new THREE.Color(1.38, 1.5, 1.56), 1 / 3600);
   await buildGroundMaps(renderer, q); terrain.material = groundMaterial(); scene.add(terrain.group);
-  buildGrass(scene, q); buildBridges(scene);
+  buildGrass(scene, q); buildBridges(scene); await buildForest(scene, renderer, q);
 }
 let first = true;
 /** Every frame, before drawing. */
 export function updateLandscape(cam) {
   const far = first || !uni.last || cam.position.distanceTo(uni.last) > 60; first = false; (uni.last ||= new THREE.Vector3()).copy(cam.position);
   if (far) settleTerrain(cam); else updateTerrain(cam, 1);
-  updateRoadMaps(cam, far); updateHeightMap(cam);
+  updateRoadMaps(cam, far); updateHeightMap(cam); updateForest(cam);
 }
 /** Before every physics step: ground under the car, ahead of it, and under the player. */
 export function updatePhysics(car, player) {
   const c = car.b.translation(), v = car.b.linvel(), p = player.b.translation(), at = [{ x: c.x, z: c.z, r: 26 }, { x: c.x + v.x * 1.6, z: c.z + v.z * 1.6, r: 14 }];
   if (player.on) at.push({ x: p.x, z: p.z, r: 26 }); if (Math.hypot(c.x, c.z) < 160 || Math.hypot(p.x, p.z) < 160) at.push({ x: 0, z: 5, r: 40 });
-  updateFields(at);
+  updateFields(at); updateTrunks(at.slice(0, 2).map(p => ({ ...p, r: 12 })).concat(player.on ? [{ x: p.x, z: p.z, r: 7 }] : []));
 }
 /** The soft edge of the map: slows the car on its way out and rolls it back. True when it is outside. */
 export function holdInside(car, dt) {

@@ -4,21 +4,20 @@ import { mergeGeometries } from 'three';
 import { M, tex, withGI, shared, batch, SUN } from './core.js';
 import { W, R, GR, grp, prop, mat, addChunk, part, voxBox } from './world.js';
 import { box, rng, lathe, cyl, build } from './geo.js';
-import { trees } from './trees.js';
+import { gardenBushes } from './trees.js';
 import { groundAt, roadAt, ROADS, noise, along, houseNear } from './land.js';
 export { groundAt } from './land.js';
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 /** Signed distance to the nearest road edge, the yard's gravel included. */
 export const road = (x, z) => roadAt(x, z).edge;
 export const inHouse = (x, z, m = 0) => (x > -9.75 - m && x < 4.95 + m && z > -4.5 - m && z < 4.5 + m) || (x > -0.15 - m && x < 4.95 + m && z > 4 && z < 8.3 + m);
-export function buildYard(scene, q) { trees(scene, q); }
 /** Where the game begins: on Oravalantie, a short drive before the museum's own road. */
 export const START = (() => {
   const r = ROADS.find(r => r.name === 'Oravalantie' && Math.hypot(r.p[0] + 562, r.p[2] - 434.5) < 2), [x, , z, dx, dz] = along(r.p, 170);
   return { p: { x: x - dz * 1.4, z: z + dx * 1.4 }, t: { x: dx, z: dz } };
 })();
 
-export function yardStuff() { const at = (n, x, z, ry = 0, o = {}) => prop(n, x, groundAt(x, z), z, ry, o), fence = (x, z, ry) => { if (road(x, z) > 0.9 && houseNear(x, z) > 1.3) at('aita', x, z, ry); }; at('piknik', -5.4, 10.2, 0.25); at('halkopino', 7.6, -1.2, PI / 2); at('tynnyri', 6.0, -3.6); at('tuoli', -7.6, 9.2, 1, { c: 0xe9e4d6, m: 'maali' }); prop('kannu', -5.2, 0.77, 10.25, 1); prop('kuppi', -5.75, 0.77, 10.1, 1); prop('kuppi', -4.8, 0.77, 10.55, 2); prop('ruukku', 2.35, FY1, 8.75, 0); prop('ruukku', -0.35, 0, 9.0, 1);
+export function yardStuff() { gardenBushes(W.scene); const at = (n, x, z, ry = 0, o = {}) => prop(n, x, groundAt(x, z), z, ry, o), fence = (x, z, ry) => { if (road(x, z) > 0.9 && houseNear(x, z) > 1.3) at('aita', x, z, ry); }; at('piknik', -5.4, 10.2, 0.25); at('halkopino', 7.6, -1.2, PI / 2); at('tynnyri', 6.0, -3.6); at('tuoli', -7.6, 9.2, 1, { c: 0xe9e4d6, m: 'maali' }); prop('kannu', -5.2, 0.77, 10.25, 1); prop('kuppi', -5.75, 0.77, 10.1, 1); prop('kuppi', -4.8, 0.77, 10.55, 2); prop('ruukku', 2.35, FY1, 8.75, 0); prop('ruukku', -0.35, 0, 9.0, 1);
   for (let i = 0; i < 9; i++) fence(-14.6 + i * 2.3, 20.4 + Math.sin(i) * 0.1 - (i > 6 ? 0.2 : 0), 0); for (let i = 0; i < 4; i++) fence(9.2 + i * 2.3, 20.4, 0); for (let i = 0; i < 5; i++) fence(17.3, 19.2 - i * 2.3, PI / 2); for (let i = 0; i < 7; i++) fence(-15.8, 19.2 - i * 2.3, PI / 2); at('postilaatikko', -54.2, -5.5, 1.9); at('tienviitta', -92.8, 33.5, 1.1); at('tienviitta', -160.6, 135.5, 0.9);
   // boulders
   const gk = (seed, s) => { const g = new THREE.IcosahedronGeometry(1, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = V().fromBufferAttribute(p, i), n = 1 + 0.32 * (noise(a.x * 1.4 + seed, a.y * 1.4 + a.z * 0.9) - 0.5) + 0.14 * (noise(a.z * 3.1 + seed, a.x * 3 + a.y) - 0.5); p.setXYZ(i, a.x * n * s, a.y * n * s * 0.72, a.z * n * s * 0.85); } const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (p.getX(i) + p.getZ(i) * 0.6) * 0.6, (p.getY(i) + p.getZ(i) * 0.4) * 0.6); g.deleteAttribute('normal'); g.setIndex([...Array(p.count).keys()]); const m = new Map(), nn = new Float32Array(p.count * 3); g.computeVertexNormals(); const no = g.attributes.normal; for (let i = 0; i < p.count; i++) { const k = p.getX(i).toFixed(3) + p.getY(i).toFixed(3) + p.getZ(i).toFixed(3), e = m.get(k) || m.set(k, V()).get(k); e.x += no.getX(i); e.y += no.getY(i); e.z += no.getZ(i); } for (let i = 0; i < p.count; i++) { const e = m.get(p.getX(i).toFixed(3) + p.getY(i).toFixed(3) + p.getZ(i).toFixed(3)).normalize(); no.setXYZ(i, e.x, e.y, e.z); } return g; };

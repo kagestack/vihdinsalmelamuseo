@@ -4,7 +4,7 @@ import { SUN, SUN_E, G, gi, initGI, updateGI, giAt, initMaterials, loading, make
 import { W, R, PAL, initWorld, stepWorld, syncWorld, resetWorld, hit, breakChunk } from './world.js';
 import { buildHouse, updateDoors, resetDoors, doors } from './house.js';
 import { defineProps, furnish, initSigns } from './props.js';
-import { buildYard, buildShed, yardStuff, groundAt, inHouse, START } from './yard.js';
+import { buildShed, yardStuff, groundAt, inHouse, START } from './yard.js';
 import { buildLandscape, updateLandscape, updatePhysics, holdInside } from './landscape.js';
 import { surfaceAt, nearestRoad } from './land.js';
 import { linkChunks, checkSupport } from './world.js';
@@ -23,7 +23,7 @@ async function start() {
   await step(0.08, 'Käynnistetään fysiikka'); await initWorld(scene); await Promise.all([document.fonts.load("40px 'Young Serif'"), document.fonts.load("600 40px 'Albert Sans'")]).catch(() => { });
   const texReady = new Promise(r => { loading.onLoad = r; }); initMaterials(); initSigns(); makeSky(scene, renderer);
   const sun = new SunLight(new THREE.Color(...SUN_E.map(v => v / 10)), 10); sun.position.copy(SUN); sun.castShadow = true; sun.shadow.mapSize.setScalar([1024, 2048, 4096][q]); sun.shadow.camera.far = [45, 60, 85][q]; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; scene.add(sun);
-  await step(0.2, 'Kasvatetaan nurmea ja koivuja'); await buildLandscape(scene, renderer, q); buildYard(scene, q);
+  await step(0.2, 'Kasvatetaan nurmea ja koivuja'); await buildLandscape(scene, renderer, q);
   await step(0.45, 'Pystytetään rustholli'); buildHouse(G); buildShed(); linkChunks(); game.loose = checkSupport(); await step(0.62, 'Kannetaan kalusteet sisään'); defineProps(); furnish(); yardStuff(); initFx(scene); floorRef.at = (x, z, y) => inHouse(x, z) && y > 0.42 ? 0.46 : surfaceAt(x, z);
   const car = W.car = new Car(scene, { x: START.p.x, y: surfaceAt(START.p.x, START.p.z) + 0.85, z: START.p.z, a: Math.atan2(START.t.x, START.t.z) }), player = new Player(cam); player.c.setEnabled(false);
   await step(0.75, 'Lasketaan valoa huoneisiin'); await new Promise(r => { gi.onready = r; initGI(W.vox, PAL, [48, 72, 96][q]); }); gi.onready = null; await step(0.92, 'Viimeistellään'); await Promise.race([texReady, new Promise(r => setTimeout(r, 15000))]);

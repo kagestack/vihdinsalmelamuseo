@@ -56,7 +56,7 @@ export function withGI(mat, opts = {}) {
 
 /* ---------- textures and materials ---------- */
 const mgr = new THREE.LoadingManager(); export const loading = mgr; const TL = new THREE.TextureLoader(mgr), url = n => new URL('../img/' + n, import.meta.url).href;
-export function tex(n, srgb = true, rep = true) { const t = TL.load(url(n)); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
+export function tex(n, srgb = true, rep = true) { let done; const ready = new Promise(r => done = r), t = TL.load(url(n), done, undefined, done); t.userData.ready = ready; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
 export const M = {}; const T = {};
 export function initMaterials() {
   const pair = n => T[n] || (T[n] = [tex(n + '_c.webp'), tex((n === 'hirsim' ? 'hirsi' : n) + '_n.webp', false)]);
