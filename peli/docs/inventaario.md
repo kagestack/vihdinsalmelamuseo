@@ -137,3 +137,18 @@ viikate, mankeli rautapyörällä, pellavakimppu, tuolinrunko, lamppu.
 
 **Täydennys, ei lähteissä (A):** radio, gramofoni, kehto, karstat, vuollut lusikat, tuohikontti, potkukelkka, rekipeitto,
 maitokannut, hiiretloukku, separaattori, almanakka, Raamattu, viulu, nyöripyörä, halot, tulitikut, pesuvadit, saippua.
+
+## Mitat rakentamista varten
+
+Seinien keskilinjat osuvat valohilan 0,24 m ruutuihin, hirsikerta on 0,3 m, lattia y = 0,45.
+
+- Runko x −9,6 … 8,64 ja z −4,08 … 4,08. Väliseinät: x −1,44, x 3,12, z 0 (näiden välissä), z −0,72 (itäpäässä).
+- Kuisti x −1,68 … 3,6 ja z 4,08 … 7,2. Alakerran väliseinä x 1,2 (eteinen itään, porrashuone länteen).
+- Alakerta y 0,45 … 3,45, välipohjan keskikohta y 3,6, yläkerran lattia y 3,745, räystäs y 6,45,
+  yläkerran katto y 6,3. Kuistin ylälattia y 3,35 ja seinän yläreuna y 5,85.
+- Ikkunat 1,2 x 1,8 m (alareuna 0,9 m lattiasta), ylhäällä 1,2 x 1,5 m (alareuna y 4,65). Ovet 2,1 m, yläikkunallinen 2,7 m.
+- Harjakatto, harja itä–länsi, kaltevuus 0,51, räystäs 0,52 m. Kuistissa aumakatto, kaltevuus noin 0,22.
+- Porras 0,8 m leveä, 17 nousua à 0,17 m: länsiseinää 3 askelmaa (alku z 5,9), 3 kiertoaskelmaa, pohjoisseinää 3,
+  3 kiertoaskelmaa, etelään 4 askelmaa kohtaan z 6,2. Aukko x −1,56 … 1,0, z 4,2 … 6,2.
+- Valohila (`G` core.js:ssä) ei riitä itäpäähän eikä pajaan: tarvitaan noin x −12,84 ja nx 94.
+- Pihan aitta (x −14,6 … −10,76) on pajan paikalla, samoin halkopino ja tynnyri uuden itäpään sisällä.
