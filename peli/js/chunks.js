@@ -79,7 +79,7 @@ export function linkChunks() {
 }
 
 /* ---------- what holds what ---------- */
-const LIMIT = { wall: 2.1, win: 2.1, ceil: 4.75, roof: 5.7, post: 1.6, stone: 1.2, step: 2.4 };
+const LIMIT = { wall: 2.1, win: 2.1, ceil: 4.75, roof: 5.7, post: 1.6, stone: 2.6, step: 2.4 };
 /** Load path from the ground: free going up, costs its length sideways, dear when hanging. */
 export function checkSupport() {
   const C = W.chunks, Qs = 0.24, bucket = [[]];
@@ -188,12 +188,14 @@ export function breakChunk(c, at, vel, power = 1) {
 function stripBits(s, a, b, m, vel, o) {
   const l = b - a, base = mul(mul(m, s.m), mat((a + b) / 2, 0, 0));
   if (s.role === 'unit' || s.role === 'tile') {
-    const k = s.skins[0], cut = l > 0.2 && rnd() < 0.4, half = [cut ? l / 4 : l / 2, s.w / 2, s.t / 2];
+    const k = s.skins[0];
+    if (k.crumb) { v.setFromMatrixPosition(base); fx.dust(v, k.crumb, 2, 0.3); fx.chips(v, k.crumb, 5, vel); return; }
+    const cut = !k.whole && l > 0.2 && rnd() < 0.4, half = [cut ? l / 4 : l / 2, s.w / 2, s.t / 2];
     for (const x of cut ? [-l / 4, l / 4] : [0]) {
       const M = mul(base, mat(x, 0, 0));
       v.setFromMatrixPosition(M);
       frag(plainMat(k.mat), k.key + (cut ? '_p' : '_e'), () => k.make(cut ? l / 2 : l, s), M, k.color, half,
-        { vel: burst(v, vel, o), density: k.density || 1500, spin: o.spin ?? 6, sound: k.mat, rest: 0.08 });
+        { vel: burst(v, vel, o), density: k.density || 1500, spin: o.spin ?? 6, sound: k.mat, rest: 0.08, fit: o.fit });
     }
     return;
   }
@@ -324,7 +326,11 @@ export function blow(c, at, dir, power, vel, tool = 0) {
     let w = g.wear.find(x => Math.abs(x.u - u) < (tool ? 0.13 : 0.22));
     if (!w) g.wear.push(w = { u, e: 0 });
     const need = s.hard - w.e;
-    if (energy >= need) { energy -= Math.max(0.08, need * 0.85); cut(c, g, w.u, T0, tool, vel, at); broke++; } else { w.e += energy; energy = 0; mark(c, g, w, tool, h.side); }
+    if (energy >= need) { energy -= Math.max(0.08, need * 0.85); 
+      // with something solid still behind it a piece springs back towards the blow, otherwise it goes on through
+      const solid = near.some(n => n !== h && n.depth > h.depth + 0.03 && n.g.s.role === 'load' && !n.g.gone);
+      cut(c, g, w.u, T0, tool, solid ? { x: -vel.x * 0.55, y: 0.8, z: -vel.z * 0.55 } : vel, at, solid ? null : at); broke++;
+    } else { w.e += energy; energy = 0; mark(c, g, w, tool, h.side); }
   }
   if (c.panes) for (const p of c.panes) if (p.alive && p.reach(at) < (broke ? 0.2 : 0.06)) hooks.breakPane(p, at, vel, power);
   if (broke) { settle(c, vel, at); W.dirty = true; W.supportAt = W.supportAt || W.time + 0.12; }
@@ -341,7 +347,7 @@ function mark(c, g, w, tool, side) {
   g.parts.push(w.mark);
   show(w.mark, c.m);
 }
-function cut(c, g, u, T0, tool, vel, at) {
+function cut(c, g, u, T0, tool, vel, at, loose) {
   const s = g.s, i = c.open.indexOf(g), r = () => 0.75 + rnd() * 0.6, k = s.role === 'load' ? T0.log : T0.board;
   const snap = x => Math.round(x * 50) / 50;
   let a = snap(u - k * r()), b = snap(u + k * r());
@@ -356,7 +362,7 @@ function cut(c, g, u, T0, tool, vel, at) {
   }
   c.open.splice(i, 1);
   dropSeg(g);
-  if (b - a > 0.02) stripBits(s, a, b, c.m, vel, { from: at, push: 1.1, lite: crowded(0.8) });
+  if (b - a > 0.02) stripBits(s, a, b, c.m, vel, { from: loose, push: 1.1, lite: crowded(0.8), fit: 0.7 });
   for (const [x0, x1, ja, jb] of [[g.a, a, g.ja, true], [b, g.b, true, g.jb]]) if (x1 - x0 > 0.015) {
     const n = addSeg(c, s, x0, x1, ja, jb);
     n.wear = g.wear.filter(w => w.u > x0 && w.u < x1 && w.e > 0);
@@ -381,7 +387,7 @@ function settle(c, vel, at) {
   const bed = O.filter(g => g.s.role !== 'tile' && !off.has(g));
   for (const g of O) if (g.s.role === 'tile' && !bed.some(l => touches(g, l))) off.add(g);
   looseSticks(O, off);
-  for (const g of off) { O.splice(O.indexOf(g), 1); dropSeg(g); stripBits(g.s, g.a, g.b, c.m, soft, { from: at, push: 0.4, spin: 2, lite: crowded(0.8) }); }
+  for (const g of off) { O.splice(O.indexOf(g), 1); dropSeg(g); stripBits(g.s, g.a, g.b, c.m, soft, { from: at, push: 0.4, spin: 2, lite: crowded(0.8), fit: 0.75 }); }
   // strength: the weakest course counts
   const rows = new Map();
   const bears = had ? 'load' : 'unit';
@@ -416,20 +422,24 @@ const row = s => Math.round((s.y + 50) * 20);
 function touches(g, l) { // does this board cover part of that log?
   mi.copy(l.s.m).invert().multiply(g.s.m);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  v.set((g.a + g.b) / 2, 0, 0).applyMatrix4(mi);
+  if (Math.abs(v.z) > (g.s.t + l.s.t) / 2 + 0.06 && Math.abs(mi.elements[10]) > 0.9) return false;
   for (const x of [g.a, g.b]) for (const y of [-g.s.w / 2, g.s.w / 2]) { v.set(x, y, 0).applyMatrix4(mi); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
   return x1 > l.a + 0.01 && x0 < l.b - 0.01 && y1 > -l.s.w / 2 + 0.01 && y0 < l.s.w / 2 - 0.01;
 }
 function brickHeld(c, g, O, off) {
   const s = g.s, bottom = Math.min(...c.strips.filter(t => t.role === 'unit').map(t => t.y));
   if (s.y < bottom + 0.02) return true;
-  let left = Math.abs(s.x - s.l / 2) < 0.02, right = left, under = false;
+  const side = [0, 0, 0, 0];
   for (const o of O) {
     if (o === g || off.has(o) || o.s.role !== 'unit') continue;
-    const dy = o.s.y - s.y, dx = o.s.x - s.x;
-    if (dy < -0.02 && dy > -s.w * 1.5 && Math.abs(dx) < (s.l + o.s.l) * 0.45) under = true;
-    if (Math.abs(dy) < 0.02 && Math.abs(o.s.z - s.z) < 0.05) { if (dx < 0 && dx > -(s.l + o.s.l) * 0.6) left = true; if (dx > 0 && dx < (s.l + o.s.l) * 0.6) right = true; }
+    const dy = o.s.y - s.y, dx = o.s.x - s.x, dz = o.s.z - s.z, nx = Math.abs(dx) < (s.l + o.s.l) * 0.47, nz = Math.abs(dz) < (s.t + o.s.t) * 0.47;
+    if (dy < -0.02 && dy > -s.w * 1.5 && nx && nz) return true;
+    if (Math.abs(dy) > 0.02) continue;
+    if (nz && Math.abs(dx) < (s.l + o.s.l) * 0.6) side[dx < 0 ? 0 : 1] = 1;
+    if (nx && Math.abs(dz) < (s.t + o.s.t) * 0.6) side[dz < 0 ? 2 : 3] = 1;
   }
-  return under || (left && right);
+  return !!((side[0] && side[1]) || (side[2] && side[3]));
 }
 function covered(c, i, O) { // is there still something solid around this voxel?
   const G = W.G, x = i % G.nx, y = Math.floor(i / G.nx) % G.ny, z = Math.floor(i / G.nx / G.ny);

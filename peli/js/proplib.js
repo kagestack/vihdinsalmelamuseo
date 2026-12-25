@@ -234,7 +234,7 @@ function nearest(e, at) {
 export function hurt(e, at, vel, power, idx) {
   const t = e.T, s = idx === undefined ? nearest(e, at) : t.src[idx];
   if (!s) return false;
-  if (s.br === 'metal') { dent(e, s, at, vel, power); return false; }
+  if (s.br === 'metal' || (s.br === 'whole' && e.o.sound === 'metal' && (s.matKey === 'metalli' || s.matKey === 'rauta'))) { dent(e, s, at, vel, power); return false; }
   if (s.br === 'cloth') fx.feathers?.(at, Math.round(6 + 10 * power), vel);
   unmerge(e);
   e.php[s.i] -= power;
@@ -278,12 +278,12 @@ function pieces(e, p, L, at, base, power, whole) {
     else for (const r of lite ? [0] : [0, Math.PI / 2]) glassShards(mul(L, mat(0, 0, 0, 0, r)), a * 2, b * 2, at, base, power);
     fx.sound('glass', c, 0.6); fx.glint(c, 8, base);
   } else if (Array.isArray(p.br)) {
-    const set = p.br[Math.floor(rnd() * p.br.length)];
+    const set = Array.isArray(p.br[0]) ? p.br[Math.floor(rnd() * p.br.length)] : p.br; // several ways to break, or one
     set.forEach((s, i) => {
       if (lite && i % 2) return;
       const K = mul(L, mat(...s.at));
       v2.setFromMatrixPosition(K);
-      frag(p.matKey, s.key, s.make, K, p.color, s.half, { vel: burst(v2, base, o), density: 1800, spin: 9, rest: 0.18, small: true });
+      frag(p.matKey, s.key || `${p.key}_f${i}`, s.make, K, p.color, s.half, { vel: burst(v2, base, o), density: 1800, spin: 9, rest: 0.18, small: true });
     });
   } else if (p.br === 'cloth') {
     fx.feathers?.(c, 40, base);
@@ -350,6 +350,7 @@ function apart(e, list, vel, k) {
 }
 /** Metal does not break, it bends: the mesh is swapped for one with a dent on the side that was hit. */
 function dent(e, s, at, vel, power) {
+  if (!at) { const t = e.body.translation(); at = V(t.x, t.y, t.z); }
   fx.sound('metal', at, Math.min(1, 0.4 + power * 0.5));
   if ((e.dents || 0) >= 3 || power < 0.35) return;
   const list = e.live ? e.parts.filter(p => p.i === s.i) : e.whole.filter(p => p.matKey === s.matKey && p.color?.getHex() === new THREE.Color(s.color ?? 0xffffff).getHex());

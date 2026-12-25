@@ -16,18 +16,18 @@ const BOARD = `o=vec2(dot(bT,bM[0].xyz)/${TU},dot(bT,bM[1].xyz)/${TV}+dot(bT,bM[
 const LOGS = `vec3 wp=(bM*vec4(position,1.)).xyz; float rw=floor((wp.y-${FY})/${LOG}), pl=floor(dot(bT,bM[2].xyz)*2.+.25);
  o=vec2(dot(bT,bM[0].xyz)/${TU}+fract(sin(rw*12.98+pl*3.1)*43758.5),rw*.37);`;
 export function houseMaterials() {
-  const make = (name, from, rule, relief = from) => {
-    const m = new THREE.MeshStandardMaterial({ map: M[from].map, normalMap: M[relief].normalMap, roughness: M[from].roughness });
-    m.normalScale.copy(M[relief].normalScale); m.color.copy(M[from].color);
+  const make = (name, from, rule) => {
+    const m = new THREE.MeshStandardMaterial({ map: M[from].map, normalMap: M[from].normalMap, roughness: M[from].roughness });
+    m.normalScale.copy(M[from].normalScale); m.color.copy(M[from].color);
     M[name] = withGI(m, { key: name, vert: [['#include <uv_vertex>', HEAD + rule + TAIL]] });
   };
-  make('hirsiW', 'hirsi', LOGS); make('hirsimW', 'hirsim', LOGS); make('hirsikW', 'maali', LOGS, 'hirsi');
+  make('hirsiW', 'hirsi', LOGS); make('hirsimW', 'hirsim', LOGS);
   make('punaW', 'puna', BOARD); make('maaliW', 'maali', BOARD); make('puuW', 'puu', BOARD);
   make('rappausW', 'rappaus', `vMapUv=uv*vec2(${TU / 1.4},${TV / 1.4});\n#ifdef USE_NORMALMAP\nvNormalMapUv=vMapUv;\n#endif\no=vec2(dot(bT,bM[0].xyz)+dot(bT,bM[2].xyz)*.7,dot(bT,bM[1].xyz))/1.4;`);
   papers();
 }
 /** Loose pieces use the plain material, otherwise the grain would swim as they fall. */
-export const plainMat = k => k === 'hirsikW' ? 'maali' : k.endsWith('W') ? k.slice(0, -1) : k;
+export const plainMat = k => k.endsWith('W') ? k.slice(0, -1) : k;
 
 function papers() { // three wallpapers, drawn at load
   const draw = (name, size, rough, f) => {

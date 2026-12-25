@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three';
 import { box, rng } from './geo.js';
 import { batch, col } from './core.js';
+import { deckCell } from './cells.js';
+import { houseMaterials } from './strips.js';
 import { W, R, GR, grp, addChunk, linkChunks, part, mat, frag, splitWood, voxBox } from './world.js';
 import { CW, RH, FY, WHITE, BEAD, KASVI, T, course, wall, wallPiece, win, windowAt, doorAt, roofPiece, gablePiece } from './walls.js';
 export { CW, RH, FY } from './walls.js'; export { doors, updateDoors, resetDoors } from './walls.js';
@@ -10,7 +12,7 @@ const I4 = new THREE.Matrix4(), V = (x, y, z) => new THREE.Vector3(x, y, z), rnd
 export const ROOM = { tupa: { x0: -9.48, x1: -1.08, z0: -4.2, z1: 4.2 }, sini: { x0: -0.84, x1: 4.68, z0: 0.12, z1: 4.2 }, kamari: { x0: -0.84, x1: 4.68, z0: -4.2, z1: -0.12 }, eteinen: { x0: 0.12, x1: 4.68, z0: 4.44, z1: 8.04 } };
 
 /* ---------- everything ---------- */
-export function buildHouse(G) { W.G = G; const PI = Math.PI;
+export function buildHouse(G) { W.G = G; houseMaterials(); const PI = Math.PI;
   // stone foundation and ground floor stay put
   const st = (x, y, z, hx, hy, hz, ry = 0) => W.phys.createCollider(R.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), ry)).setCollisionGroups(grp(GR.STATIC, 0xffff & ~GR.CAR)).setFriction(0.8));
   // the car gets a gentle ramp instead of the stone edge
@@ -47,8 +49,7 @@ export function buildHouse(G) { W.G = G; const PI = Math.PI;
   // corner boards
   for (const [x, z, n, c] of [[-9.65, 4.37, 9, 0], [-9.65, -4.37, 9, 0], [4.85, -4.37, 9, 0], [-0.05, 8.21, 8, 1], [4.85, 8.21, 8, 1]]) for (let i = 0; i < n; i++) addChunk({ m: mat(x, FY + (i + 0.5) * RH, z), parts: [part(c ? 'maaliS' : 'punaS', 'kul' + c, () => box(0.27, RH, 0.27, { c: 0, grain: 1 }), I4, c ? WHITE : undefined)], half: [0.135, RH / 2, 0.135], kind: 'post', hp: 1.2, pal: c ? 4 : 1, vox: voxBox(V(x - 0.1, FY + i * RH + 0.02, z - 0.1), V(x + 0.1, FY + (i + 1) * RH - 0.02, z + 0.1), c ? 4 : 1), chip: c ? 0xe8e4d8 : 0xb0452e, recipe: (M, v, f) => { splitWood(c ? 'maali' : 'puna', 0.3, RH, 0.03, M.clone().multiply(mat(0, 0, 0.14)), c ? WHITE : undefined, v, f); if (!f.lite) splitWood('hirsi', 0.2, RH, 0.2, M, undefined, v, f); } });
   // ceilings with exposed beams (their top is the floor upstairs)
-  const ceil = (x0, z0, cx, cz, tint, beam) => { for (let i = 0; i < cx; i++) for (let j = 0; j < cz; j++) { const m = mat(x0 + (i + 0.5) * CW, 3.6, z0 + (j + 0.5) * CW), k = beam ? 'b' : 'n'; const geo = () => { const a = []; for (let q = 0; q < 4; q++) a.push(T(box(0.238, 0.03, CW, { c: 0.004, grain: 2 }), -CW / 2 + 0.24 * (q + 0.5), -0.135, 0)); a.push(T(box(CW, 0.03, CW, { c: 0, grain: 0 }), 0, 0.13, 0)); return mergeGeometries(a); }; const parts = [part('hirsim', 'ce' + k, geo, I4, tint)]; if (beam) parts.push(part('hirsiS', 'pa', () => course(CW, 0.24, -0.085, 0.085, 0.02), mat(0, -0.27, 0), 0x9c8472));
-      addChunk({ m, parts, half: [CW / 2, 0.14, CW / 2], kind: 'ceil', hp: 1.4, pal: beam ? 8 : 6, vox: voxBox(V(m.elements[12] - 0.45, 3.5, m.elements[14] - 0.45), V(m.elements[12] + 0.45, 3.7, m.elements[14] + 0.45), beam ? 8 : 6), chip: 0x6b4a34, recipe: (M, v, f) => { for (let q = 0; q < (f.lite ? 1 : 3); q++) splitWood('hirsim', 0.23, 0.03, CW, M.clone().multiply(mat(-0.3 + q * 0.3, -0.12, 0)), tint, v, { ...f, n: f.lite ? 1 : 2 }); if (beam) splitWood('hirsi', CW, 0.23, 0.17, M.clone().multiply(mat(0, -0.25, 0)), 0x9c8472, v, { ...f, n: f.lite ? 1 : 2, spin: 2 }); } }); } };
+  const ceil = (x0, z0, cx, cz, tint, beam) => { for (let i = 0; i < cx; i++) for (let j = 0; j < cz; j++) deckCell(mat(x0 + (i + 0.5) * CW, 3.6, z0 + (j + 0.5) * CW), CW, tint, beam ? 0x9c8472 : null); };
   ceil(-9.6, -4.32, 9, 9, 0x6e5a4a, true); ceil(-0.96, -4.32, 6, 9, 0xa06a42, false); ceil(0, 4.32, 5, 4, 0xd9cfb6, false);
   // main roof: ridge along x
   const s = 0.51, eY = FY + 9 * RH, half = 4.32, ov = 0.52, an = Math.atan(s), Lh = half + ov, n = 5, sl = Lh / Math.cos(an) / n;

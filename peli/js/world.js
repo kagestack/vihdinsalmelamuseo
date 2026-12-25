@@ -158,6 +158,8 @@ export function syncWorld() {
   flushVox();
 }
 
+W.sync = syncWorld; // for tests that step without drawing
+
 /** Put the whole museum back together. */
 export function resetWorld() {
   queue.length = 0;

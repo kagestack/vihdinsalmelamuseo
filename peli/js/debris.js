@@ -12,7 +12,7 @@ export function frag(matKey, key, make, m, color, half, o = {}) {
   const first = part(matKey, key, make, o.scale ? new THREE.Matrix4().makeScale(...o.scale) : I4, color);
   const e = {
     type: 'frag', parts: o.extra ? [first, ...o.extra] : [first], alive: true, born: W.time,
-    small, wood: o.wood, dims: half, matKey, sound: o.sound, density: o.density || 480, rest: o.rest ?? 0.12, frozen: false,
+    small, wood: o.wood, dims: half, matKey, sound: o.sound, density: o.density || 480, rest: o.rest ?? 0.12, fit: o.fit ?? 0.92, frozen: false,
   };
   m.decompose(v, q, v2);
   addBody(e, v, q);
@@ -26,7 +26,7 @@ export function frag(matKey, key, make, m, color, half, o = {}) {
 }
 function addBody(e, p, r) {
   const d = R.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z).setRotation(r).setLinearDamping(0.08).setAngularDamping(0.5);
-  const b = W.phys.createRigidBody(d), h = e.dims.map(x => Math.max(x * 0.92, 0.006));
+  const b = W.phys.createRigidBody(d), h = e.dims.map(x => Math.max(x * e.fit, 0.006));
   const c = R.ColliderDesc.cuboid(...h).setDensity(e.density).setFriction(0.75).setRestitution(e.rest)
     .setCollisionGroups(e.small ? F.small : F.frag);
   e.body = b; e.col = W.phys.createCollider(c, b); b.userData = e;
@@ -52,6 +52,8 @@ function freeze(e) {
   const t = e.body.translation(), r = e.body.rotation();
   e.at = { p: { x: t.x, y: t.y, z: t.z }, r: { x: r.x, y: r.y, z: r.z, w: r.w } };
   dropBody(e);
+  m5.compose(v.copy(t), q.copy(r), ONE);
+  for (const p of e.parts) show(p, m5);
   e.frozen = true;
   const k = cellOf(t.x, t.z);
   (ice.get(k) || ice.set(k, []).get(k)).push(e);
@@ -128,7 +130,7 @@ export function plankBits(matKey, L, Wd, Th, base, color, vel, o = {}) {
       const M = mul(base, mat(x, y, 0));
       v.setFromMatrixPosition(M);
       frag(matKey, key, () => splinter(rl, rw, Th, e0 ? jag : 0, e1 ? jag : 0, sd * 7 + 1), M, color, [rl / 2, rw / 2, Th / 2],
-        { vel: burst(v, vel, o), wood: true, spin: o.spin ?? 7, density: 480, extra: o.extra?.(rl, rw) });
+        { vel: burst(v, vel, o), wood: true, spin: o.spin ?? 7, density: 480, fit: o.fit, extra: o.extra?.(rl, rw) });
     }
   }
 }
